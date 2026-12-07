@@ -17,7 +17,11 @@ from config.models import DEFAULT_MODEL_CONFIG, load_model_config
 
 
 @pytest.fixture
-def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+def client(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+) -> TestClient:
     """Freeze time and supply a tiny named model and causal market history."""
 
     class Clock(datetime):
@@ -25,10 +29,13 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         def now(cls, tz=None):
             return cls(2026, 10, 31, 12, tzinfo=tz)
 
-    index = pd.date_range("2025-02-28", periods=21, freq="ME")
+    months = getattr(request, "param", 21)
+    index = pd.date_range(end="2026-10-31", periods=months, freq="ME")
     dataset = pd.DataFrame({"usd_ars": 100.0, "vix": 20.0}, index=index)
     for number, asset in enumerate(("arg", "ced", "sp500", "gold"), start=1):
-        dataset[f"price_{asset}"] = [100 * (1 + number / 100) ** i for i in range(21)]
+        dataset[f"price_{asset}"] = [
+            100 * (1 + number / 100) ** i for i in range(months)
+        ]
         dataset[f"r_{asset}"] = number / 100
 
     def download(end_date: str) -> pd.DataFrame:
@@ -149,6 +156,7 @@ def test_busy_server_rejects_overlapping_requests(client: TestClient) -> None:
     with service.operation():
         assert client.post("/retrain").status_code == 409
         assert client.post("/predict", json={"month": "2026-10"}).status_code == 409
+        assert client.post("/analysis").status_code == 409
     assert client.post("/predict", json={"month": "2026-10"}).status_code == 409
 
 
@@ -160,3 +168,52 @@ def test_search_config_is_not_an_operational_model(
     response = client.post("/retrain", json={"config": "search"})
     assert response.status_code == 422
     assert "hyperparameter search" in response.json()["detail"]
+
+
+def test_analysis_uses_saved_settings_without_replacing_model(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert client.post("/analysis").status_code == 409
+    assert client.post("/retrain", json={"config": "tiny"}).status_code == 200
+    files = {
+        path: path.read_bytes()
+        for path in service.ARTIFACTS_ROOT.rglob("*")
+        if path.is_file()
+    }
+
+    def compare(dataset, config, feature_mode, simulation_config):
+        assert dataset.index.max() == pd.Timestamp("2026-09-30")
+        assert config.episodes == 1
+        assert config.training_mode == "historical"
+        assert feature_mode == "compact_regime"
+        assert simulation_config.episode_count == 1
+        return {
+            "results": [{"strategy": "model_b", "sharpe": 1.2, "total_return": 0.3}]
+        }
+
+    monkeypatch.setattr(service, "run_holdout_comparison", compare)
+    response = client.post("/analysis")
+    assert response.status_code == 200
+    assert response.json()["results"][0]["sharpe"] == 1.2
+    assert files == {path: path.read_bytes() for path in files}
+
+
+def test_analysis_rejects_short_history(client: TestClient) -> None:
+    assert client.post("/retrain", json={"config": "tiny"}).status_code == 200
+    response = client.post("/analysis")
+    assert response.status_code == 422
+    assert "not enough dates" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("client", [97], indirect=True)
+def test_analysis_endpoint_runs_a_full_holdout_comparison(client: TestClient) -> None:
+    assert client.post("/retrain", json={"config": "tiny"}).status_code == 200
+    response = client.post("/analysis")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["holdout_start"] == "2024-10-31"
+    assert payload["holdout_end"] == "2026-09-30"
+    assert payload["holdout_months"] == 24
+    assert len(payload["results"]) == 6
+    assert len(payload["model_minus_baselines"]) == 5

@@ -2,7 +2,7 @@
 
 `main.py` validates HTTP requests and delegates to `service.py`. The service
 coordinates existing data, training and prediction functions; model logic stays
-in `prediction/next_allocation.py` and `agents/`.
+in `prediction/next_allocation.py`, `agents/`, and `backtesting/`.
 
 From the repository root:
 
@@ -61,6 +61,43 @@ HTTP 422 indicates an invalid configuration, month or dataset; HTTP 409 means
 no model exists yet or another operation is running. Unexpected failures return
 HTTP 500 and are recorded by Uvicorn. Run exactly one worker: the in-process
 lock rejects overlapping requests instead of queuing expensive training.
+
+## Holdout analysis
+
+```bash
+curl -X POST http://127.0.0.1:8000/analysis
+```
+
+First run `/retrain`. Analysis uses the current snapshot's dataset and saved
+training/simulation parameters, without downloading data or changing the
+production model. It trains a separate evaluation policy on the 48 training
+plus 12 validation months preceding the latest complete 24-month test window
+returned by the repository's walk-forward splitter (12-month step). At least
+84 consecutive months are required. The latest split can end before the
+dataset's final month; the response explicitly reports both dates.
+
+The response includes `training_start/end`, `holdout_start/end`,
+`holdout_months`, and `results` with one row per strategy: `model_b`, `sp500`,
+`sp500_gold_50_50`, `equal_weight`, `momentum`, and `inverse_volatility`.
+`total_return` is compounded return over the entire holdout (0.25 means 25%);
+`final_value` starts from 1.0. CAGR and annualized Sharpe use the existing
+metrics, with annual risk-free rate 0. Model B and rule-based returns deduct
+the existing 1.4% turnover cost; passive benchmarks retain their existing
+no-cost convention. `model_minus_baselines` reports metric differences,
+including total return and Sharpe.
+
+Every strategy covers exactly the same 24 return months, including the first
+holdout month's return. Market features use only past observations; the
+evaluation Q-table stays frozen. The backtest follows the repository's
+cost-aware execution policy, while `/predict` publishes the modal strategic
+target. This is a historical evaluation of a selected configuration, not a
+claim that configuration selection never saw these historical periods.
+
+Analysis is a synchronous POST because it trains an evaluation model and can
+take considerable time with the default 54,000 episodes. It shares the
+single-operation lock and returns HTTP 409 if no snapshot exists or the server
+is busy, or HTTP 422 if history is too short. The report is returned as JSON;
+it does not write analytical files.
 
 ## Docker
 

@@ -31,6 +31,12 @@ by Git and persisted through a Docker bind mount. One Uvicorn worker and an
 in-process lock serialize operations; retraining is synchronous. See
 `src/api/README.md` for the HTTP contract and commands.
 
+`POST /analysis` reads the current snapshot's dataset and saved configuration,
+then delegates to `backtesting/holdout.py`. That module composes the existing
+splitter, training function, frozen Model B policy, baseline backtests and
+metric/comparison reports. It retrains only on pre-holdout train + validation
+history and returns a comparison without modifying the production snapshot.
+
 The project is organized into the following layers:
 
 ```text

@@ -16,6 +16,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from agents.q_learning import QLearningAgent
+from agents.training import QLearningTrainingConfig
+from backtesting.holdout import run_holdout_comparison
 from config.models import DEFAULT_MODEL_CONFIG, load_model_config
 from config.paths import PROJECT_ROOT
 from data.dataset import build_monthly_dataset
@@ -24,7 +26,7 @@ from data.preprocessing import (
     validate_no_missing_values,
 )
 from prediction.next_allocation import predict_allocations, train_allocation_model
-from simulation.market_simulator import load_simulation_config
+from simulation.market_simulator import SimulationConfig, load_simulation_config
 
 ARTIFACTS_ROOT = PROJECT_ROOT / "artifacts"
 TIMEZONE = ZoneInfo("America/Argentina/Buenos_Aires")
@@ -99,12 +101,7 @@ def retrain(config: str = DEFAULT_MODEL_CONFIG) -> dict:
 
 def predict(month: str) -> dict:
     """Load the current snapshot and save its next-month strategic allocation."""
-    model_root = ARTIFACTS_ROOT / "model"
-    pointer = model_root / "current.json"
-    if not pointer.exists():
-        raise FileNotFoundError("no trained model; call POST /retrain first")
-    snapshot = model_root / json.loads(pointer.read_text(encoding="utf-8"))
-    metadata = json.loads((snapshot / "metadata.json").read_text(encoding="utf-8"))
+    snapshot, metadata = _current_snapshot()
     expected_month = (
         pd.Timestamp(metadata["dataset_end"]) + pd.offsets.MonthEnd(1)
     ).strftime("%Y-%m")
@@ -147,3 +144,33 @@ def predict(month: str) -> dict:
     logger.info("Prediccion para %s: %s", month, payload["allocation"])
     logger.info(message)
     return payload
+
+
+def analysis() -> dict:
+    """Evaluate a separate holdout model using the current snapshot's settings."""
+    snapshot, metadata = _current_snapshot()
+    logger.info("Starting holdout analysis for %s", snapshot.name)
+    result = run_holdout_comparison(
+        pd.read_parquet(snapshot / "monthly_dataset.parquet"),
+        QLearningTrainingConfig(**metadata["training_config"]),
+        feature_mode=metadata["feature_mode"],
+        simulation_config=SimulationConfig(**metadata["simulation_config"]),
+    )
+    logger.info("Holdout analysis completed: %s", result["results"])
+    return {
+        "model": str(snapshot.relative_to(PROJECT_ROOT)),
+        "config": metadata["config"],
+        "dataset_end": metadata["dataset_end"],
+        **result,
+    }
+
+
+def _current_snapshot() -> tuple[Path, dict]:
+    """Resolve the atomically published model snapshot and its metadata."""
+    model_root = ARTIFACTS_ROOT / "model"
+    pointer = model_root / "current.json"
+    if not pointer.exists():
+        raise FileNotFoundError("no trained model; call POST /retrain first")
+    snapshot = model_root / json.loads(pointer.read_text(encoding="utf-8"))
+    metadata = json.loads((snapshot / "metadata.json").read_text(encoding="utf-8"))
+    return snapshot, metadata

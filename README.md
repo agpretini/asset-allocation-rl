@@ -58,6 +58,13 @@ accepts `{"month":"2026-10"}`, uses the saved model without retraining, and
 saves and logs the allocation. The requested month must immediately follow
 the model's data cutoff. Retraining is synchronous; use one worker.
 
+`POST /analysis` uses the saved dataset and configuration to train a separate
+evaluation model before the latest standard 24-month holdout. It returns
+compounded return, annualized Sharpe, other metrics, and comparisons against
+the two passive and three rule-based baselines over the same monthly returns.
+It requires a saved snapshot with at least 84 months and does not replace the
+production model. Like retraining, analysis is synchronous.
+
 ```bash
 docker build -t asset-allocation-rl .
 docker run --rm --name asset-allocation-api \

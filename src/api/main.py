@@ -45,3 +45,9 @@ def retrain(request: RetrainRequest | None = None) -> dict:
 def predict(request: PredictRequest) -> dict:
     """Predict with the saved model and persist the result."""
     return service.predict(request.month)
+
+
+@app.post("/analysis")
+def analysis() -> dict:
+    """Compare holdout return and annualized Sharpe against existing baselines."""
+    return service.analysis()

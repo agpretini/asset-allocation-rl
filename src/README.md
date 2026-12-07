@@ -11,3 +11,6 @@ here; they belong under `analysis/`. Execute them directly as
 small service that calls the existing data and model functions and persists
 local snapshots under `artifacts/`. See `api/README.md` for local and Docker
 commands.
+
+`POST /analysis` delegates holdout comparison to `backtesting/holdout.py`,
+using the current model snapshot's data and saved training parameters.

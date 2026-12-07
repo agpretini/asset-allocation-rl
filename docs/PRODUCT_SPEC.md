@@ -402,6 +402,17 @@ must be reproducible and lazy.
 
 # Backtesting Framework
 
+The local `/analysis` endpoint evaluates the latest complete standard
+walk-forward test window: 24 months following 48 train + 12 validation months,
+with windows stepped annually. A separate policy is fitted only on that
+pre-test history, using the production snapshot's saved configuration.
+All strategies include the first and last holdout return months. Comparison
+reports compounded total return and annualized Sharpe (risk-free rate zero)
+for Model B, configured passive benchmarks, and the three rule-based baselines.
+The policy is frozen during evaluation. The existing selected configuration
+has historical research provenance, so this is not a new untouched-holdout
+claim. The production model remains unchanged.
+
 Evaluation will be performed using walk-forward out-of-sample backtesting.
 
 The primary objective is to evaluate the agent's ability to adapt to changing market regimes.
