@@ -14,3 +14,8 @@ commands.
 
 `POST /analysis` delegates holdout comparison to `backtesting/holdout.py`,
 using the current model snapshot's data and saved training parameters.
+
+`publication/export.py` prepares local JSON packages (monthly allocation,
+holdout metrics, equity curves and manifest) for a future static frontend.
+Run `uv run python src/publication/export.py`; see `publication/README.md` for
+the versioned data contract. No HTTP server is needed to export.

@@ -30,6 +30,7 @@ def run_holdout_comparison(
     training_config: QLearningTrainingConfig,
     feature_mode: FeatureMode = COMPACT_REGIME_FEATURE_MODE,
     simulation_config: SimulationConfig | None = None,
+    include_curves: bool = False,
 ) -> dict:
     """Train before the latest test window and compare all its monthly returns."""
     validate_complete_monthly_index(dataset)
@@ -80,7 +81,7 @@ def run_holdout_comparison(
         report.loc["model_b", "total_return"]
         - report.drop(index="model_b")["total_return"]
     )
-    return {
+    output = {
         "split_id": split.split_id,
         "training_start": train.index[0].date().isoformat(),
         "training_end": train.index[-1].date().isoformat(),
@@ -91,3 +92,15 @@ def run_holdout_comparison(
         "results": combined.rename_axis("strategy").reset_index().to_dict("records"),
         "model_minus_baselines": deltas.reset_index().to_dict("records"),
     }
+    if include_curves:
+        values = pd.DataFrame(
+            {name: result["portfolio_value"] for name, result in results.items()}
+        )
+        output["equity_curves"] = {
+            "dates": [
+                train.index[-1].date().isoformat(),
+                *values.index.strftime("%Y-%m-%d"),
+            ],
+            "series": {name: [1.0, *values[name].tolist()] for name in results},
+        }
+    return output

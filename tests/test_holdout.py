@@ -1,7 +1,7 @@
 """Holdout comparisons must exclude test data from training and align returns."""
 
 from copy import deepcopy
-from math import sin, sqrt
+from math import sqrt
 
 import pandas as pd
 import pytest
@@ -9,26 +9,6 @@ import pytest
 from agents.training import QLearningTrainingConfig
 from backtesting import holdout
 from simulation.market_simulator import SimulationConfig
-
-
-@pytest.fixture
-def market_history() -> pd.DataFrame:
-    """Two standard rolling splits with varying monthly asset returns."""
-    dates = pd.date_range("2018-01-31", periods=96, freq="ME")
-    dataset = pd.DataFrame(
-        {
-            "usd_ars": [100 + i for i in range(96)],
-            "vix": [20 + 5 * sin(i) for i in range(96)],
-        },
-        index=dates,
-    )
-    for number, asset in enumerate(("arg", "ced", "sp500", "gold")):
-        returns = pd.Series(
-            [0.01 + 0.03 * sin(i + number) for i in range(96)], index=dates
-        )
-        dataset[f"r_{asset}"] = returns
-        dataset[f"price_{asset}"] = 100 * (1 + returns).cumprod()
-    return dataset
 
 
 @pytest.mark.parametrize("mode", ["historical", "synthetic"])

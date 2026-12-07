@@ -8,6 +8,8 @@ Implemented pieces:
   action space, with optional seeding for reproducibility
 - `q_learning.py`: tabular Q-learning agent for the discrete action space
 - `training.py`: reproducible Q-learning training loop
+- `artifacts.py`: shared reader for the active model snapshot and metadata,
+  used by the API and local publication exporter
 
 The random agent is a baseline for validating that `PortfolioEnv` can run a
 complete episode end to end. The first RL agent is intentionally tabular and

@@ -37,6 +37,13 @@ splitter, training function, frozen Model B policy, baseline backtests and
 metric/comparison reports. It retrains only on pre-holdout train + validation
 history and returns a comparison without modifying the production snapshot.
 
+`agents/artifacts.py` resolves active snapshots for both the API and the local
+`publication/export.py` CLI. The exporter composes saved inference and one
+holdout comparison with equity curves, validates cross-file consistency, and
+writes a JSON-only package under `artifacts/publication/`. Its manifest records
+schema version, source hashes and saved configuration. Source models and
+previous exports are read-only inputs. Public deployment is a separate stage.
+
 The project is organized into the following layers:
 
 ```text

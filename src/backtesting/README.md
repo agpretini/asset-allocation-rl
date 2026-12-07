@@ -19,3 +19,8 @@ benchmarks and the three existing rule-based strategies. The previous month's
 state seeds the first holdout decision so all strategies cover exactly the same
 24 monthly returns. The report includes compounded total return, annualized
 Sharpe, existing performance metrics, and model-minus-baseline differences.
+
+`include_curves=True` additionally returns `equity_curves`, with shared dates
+and one portfolio-value array per strategy, including the initial 1.0 anchor
+at the training cutoff. The publication exporter uses this to obtain metrics
+and curves from the same backtest; the API's default response is unchanged.

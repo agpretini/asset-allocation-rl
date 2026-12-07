@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from agents.artifacts import load_current_snapshot
 from agents.q_learning import QLearningAgent
 from agents.training import QLearningTrainingConfig
 from backtesting.holdout import run_holdout_comparison
@@ -167,10 +168,4 @@ def analysis() -> dict:
 
 def _current_snapshot() -> tuple[Path, dict]:
     """Resolve the atomically published model snapshot and its metadata."""
-    model_root = ARTIFACTS_ROOT / "model"
-    pointer = model_root / "current.json"
-    if not pointer.exists():
-        raise FileNotFoundError("no trained model; call POST /retrain first")
-    snapshot = model_root / json.loads(pointer.read_text(encoding="utf-8"))
-    metadata = json.loads((snapshot / "metadata.json").read_text(encoding="utf-8"))
-    return snapshot, metadata
+    return load_current_snapshot(ARTIFACTS_ROOT)

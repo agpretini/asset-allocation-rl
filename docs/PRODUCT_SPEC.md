@@ -421,6 +421,12 @@ The primary objective is to evaluate the agent's ability to adapt to changing ma
 
 # Evaluation Metrics
 
+Local publication packages expose the saved model's next-month modal signal
+and a separately trained frozen-policy holdout report with aligned equity
+curves. Exporting must preserve production model files, use the snapshot's
+saved configuration, and retain the pre-holdout training boundary. The
+frontend data contract is documented in `src/publication/README.md`.
+
 The reward function must not be confused with evaluation metrics.
 
 The agent is trained to maximize reward.

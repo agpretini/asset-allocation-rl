@@ -78,6 +78,22 @@ local setup. The bind mount keeps model snapshots and predictions in the
 repository after the container stops. See [API usage](src/api/README.md) for
 request examples, configuration selection and error behavior.
 
+## Export for the future web frontend
+
+After training through the local API, prepare a JSON package from its saved
+snapshot:
+
+```bash
+uv run python src/publication/export.py
+```
+
+This writes a new directory under `artifacts/publication/` containing the
+monthly allocation, holdout report, aligned equity curves and version-1
+manifest. It reuses the saved model for inference and separately trains the
+holdout evaluation policy; it does not download data or replace the production
+model. Generated packages are ignored by Git. See
+[the export contract](src/publication/README.md) for fields and output options.
+
 ## How the Model Works
 
 The selected formulation is **Model B**, a tabular Q-learning allocation model.
