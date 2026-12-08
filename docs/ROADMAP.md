@@ -33,16 +33,19 @@ Each stage gets its own commit and push after validation.
    holdout/baseline metrics, aligned equity curves and source metadata.
    `src/publication/export.py` reuses existing model logic and documents
    contract version 1 in `src/publication/README.md`.
-2. **Local frontend (next):** responsive allocation, capital amounts,
-   performance/Sharpe comparison and equity chart, reading exported JSON.
-3. **Public release consistency:** versioned assets and a manifest selecting
+2. **Local frontend (implemented):** `web/` reads exported JSON, with
+   Asignación/Evolución tabs, Argentina/US flags, globe/bullion icons, a capital
+   calculator, return/Sharpe comparison and an interactive six-strategy SVG
+   chart. `web/serve.py` previews one local package without the model API.
+3. **Public release consistency (next):** versioned assets and a manifest selecting
    one complete release; retain the previous good release on failure.
 4. **Public deployment:** HTTPS/IPv4 reachability, caching and measured first
    visit latency. No training or backtests during visits or hosting builds.
 5. **Monthly updates:** documented local refresh, training, analysis, export,
    validation, review and publication; automate only when needed.
 
-Frontend implementation and deployment are not part of stage 1.
+Local export and frontend are complete. Public release selection and deployment
+remain separate stages; each stage retains its own commit and push.
 
 # Current Product Migration - Model B
 

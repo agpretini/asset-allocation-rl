@@ -427,6 +427,15 @@ curves. Exporting must preserve production model files, use the snapshot's
 saved configuration, and retain the pre-holdout training boundary. The
 frontend data contract is documented in `src/publication/README.md`.
 
+The local web frontend reads these packages without running inference. Its
+Asignación tab shows weights and capital amounts; Evolución shows all six
+historical capital paths, starting from 100, and the actual evaluation dates.
+The user-facing UI calls this the historical period rather than "holdout".
+Returns and Sharpe come directly from the exported report; invalid or missing
+packages display an unavailable state. Production data is never replaced by
+demonstration values. Capital entry only distributes the entered amount in the
+same currency; it does not change the model signal or convert currencies.
+
 The reward function must not be confused with evaluation metrics.
 
 The agent is trained to maximize reward.

@@ -68,5 +68,7 @@ Write failures remove the incomplete directory and preserve previous exports.
 If the process is forcibly killed, an unfinished directory without a manifest
 may remain and can be removed.
 
-Generated exports stay ignored by Git. Stage 1 only prepares local packages;
-frontend integration, atomic public releases, and deployment follow later.
+Generated exports stay ignored by Git. The stage-2 frontend consumes a package
+using `uv run python web/serve.py`, which maps its files to `/data/` without
+copying them. See `web/README.md`. Atomic public releases and deployment follow
+in later stages.

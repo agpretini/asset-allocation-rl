@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Asignación mensual por activo y evolución histórica frente a estrategias de referencia.">
+  <title>Asset allocation</title>
+  <link rel="icon" href="assets/gold.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#asignacion" aria-label="Asset allocation, inicio"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Asset allocation</a>
+      <span class="header-caption">Una mirada mensual a tu capital</span>
+    </div>
+  </header>
+  <main>
+    <section id="status" class="status-panel" role="status" aria-live="polite">
+      <p class="eyebrow">Asset allocation</p>
+      <h1 id="status-title">Cargando la publicación…</h1>
+      <p id="status-message">Buscando la última asignación y sus resultados históricos.</p>
+      <button id="retry" type="button" class="primary-button" hidden>Volver a intentar</button>
+    </section>
+
+    <div id="dashboard" hidden>
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button id="tab-allocation" type="button" role="tab" aria-controls="allocation" aria-selected="true">Asignación</button>
+        <button id="tab-evolution" type="button" role="tab" aria-controls="evolution" aria-selected="false" tabindex="-1">Evolución</button>
+      </nav>
+
+      <section id="allocation" role="tabpanel" aria-labelledby="tab-allocation">
+        <div class="section-heading">
+          <div>
+            <p id="signal-month" class="eyebrow"></p>
+            <h1>Tu capital, en perspectiva.</h1>
+            <p id="signal-date" class="muted"></p>
+          </div>
+          <div class="capital-field">
+            <label for="capital">Capital a distribuir</label>
+            <div class="capital-input"><span aria-hidden="true">$</span><input id="capital" type="number" min="0" max="1000000000000" step="any" value="100000" inputmode="decimal" aria-describedby="capital-help capital-error"></div>
+            <span id="capital-help" class="secondary-text">Los montos mantienen la moneda que ingreses.</span>
+            <span id="capital-error" class="field-error" role="alert" hidden>Ingresá un monto válido entre 0 y 1.000.000.000.000.</span>
+          </div>
+        </div>
+        <p id="stale-notice" class="notice" hidden></p>
+        <div id="asset-cards" class="asset-grid" aria-live="polite"></div>
+        <div id="allocation-bar" class="allocation-bar" role="img"></div>
+
+        <section class="panel comparison-panel" aria-labelledby="comparison-title">
+          <div class="panel-heading"><h2 id="comparison-title">Cómo se comportó la estrategia</h2><span class="period-label" data-period></span></div>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Comparación histórica sobre el mismo período</caption>
+              <thead><tr><th scope="col">Estrategia</th><th scope="col">Rendimiento acumulado</th><th scope="col">Sharpe anualizado</th></tr></thead>
+              <tbody id="comparison-rows"></tbody>
+            </table>
+          </div>
+          <details class="methodology"><summary>Cómo leer estos resultados</summary><p>El análisis compara las estrategias durante las mismas fechas, con un modelo entrenado exclusivamente con datos anteriores al período evaluado. La asignación mensual puede usar un historial más reciente.</p><p>Modelo y estrategias por reglas descuentan costos del 1,4% sobre el capital reasignado. Las referencias pasivas se muestran sin costos, según la metodología del proyecto. El Sharpe se anualiza con tasa libre de riesgo cero.</p></details>
+        </section>
+      </section>
+
+      <section id="evolution" role="tabpanel" aria-labelledby="tab-evolution" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Comparación de estrategias</p><h1>El recorrido del capital.</h1><p class="muted" data-period></p></div><span class="base-label">Capital inicial = 100</span></div>
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="panel-heading"><h2 id="chart-title">Evolución del capital</h2><span class="secondary-text">Valores normalizados</span></div>
+          <div id="chart-legend" class="chart-legend" role="group" aria-label="Mostrar u ocultar estrategias"></div>
+          <div id="chart" class="chart" aria-label="Gráfico de evolución de las estrategias"></div>
+          <p class="secondary-text chart-instructions">Seleccioná una estrategia para mostrarla u ocultarla. Recorré la curva con el cursor o las flechas del teclado.</p>
+          <div id="chart-readout" class="chart-readout" aria-live="polite"></div>
+        </section>
+      </section>
+      <footer id="publication-date" class="page-footer"></footer>
+    </div>
+  </main>
+</body>
+</html>

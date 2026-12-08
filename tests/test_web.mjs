@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ASSETS, STRATEGIES, capitalAmounts, formatDate, formatMonth, loadPublication, validatePublication } from '../web/publication.mjs';
+
+function fixture() {
+  const dates = Array.from({ length:25 }, (_, i) => new Date(Date.UTC(2024, i, 0)).toISOString().slice(0, 10));
+  const series = Object.fromEntries(STRATEGIES.map(({ id }, n) => [id, dates.map((_, i) => 1 + i * (n + 1) / 100)]));
+  return {
+    manifest: { schema_version:1, created_at:'2026-01-01T12:00:00Z', model_metadata:{ dataset_start:'2018-01-31', dataset_end:'2025-12-31', trained_at:'2026-01-01T10:00:00Z' }, files:{ prediction:'prediction.json', holdout:'holdout.json', equity_curves:'equity-curves.json' } },
+    prediction: { month:'2026-01', allocation:{ arg:0.1, ced:0.5, sp500:0.3, gold:0.1 }, prediction:{ signal_date:'2025-12-31' } },
+    report: { risk_free_rate:0, training_end:dates[0], holdout_start:dates[1], holdout_end:dates.at(-1), holdout_months:24, results:STRATEGIES.map(({ id }) => ({ strategy:id, total_return:series[id].at(-1) - 1, final_value:series[id].at(-1), sharpe:1.25, cagr:0.15 })) },
+    curves: { dates, series },
+  };
+}
+const check = data => validatePublication(data.manifest, data.prediction, data.report, data.curves);
+
+test('version-1 publication has all six aligned strategies', () => {
+  const data = fixture();
+  assert.equal(check(data).report.holdout_months, 24);
+  assert.equal(check(data).curves.dates.length, 25);
+});
+
+test('incompatible or inconsistent files are rejected', () => {
+  const changes = [
+    data => { data.manifest.schema_version = 2; },
+    data => { data.manifest.model_metadata.trained_at = null; },
+    data => { data.manifest.model_metadata.dataset_start = 'invalid'; },
+    data => { data.report.risk_free_rate = 0.05; },
+    data => { data.prediction.month = '2025-12'; },
+    data => { data.prediction.allocation.gold = -0.1; },
+    data => { data.prediction.allocation.arg = NaN; },
+    data => { data.prediction.allocation.arg = 0.9; },
+    data => { data.report.results.pop(); },
+    data => { data.report.results[0].sharpe = Infinity; },
+    data => { data.curves.dates[1] = data.curves.dates[0]; },
+    data => { data.curves.series.model_b.pop(); },
+    data => { data.curves.series.model_b[3] = null; },
+    data => { data.curves.series.model_b[0] = 0; },
+    data => { data.curves.series.model_b[24] += 0.1; },
+    data => { data.report.holdout_end = '2026-01-31'; },
+  ];
+  changes.forEach(change => { const data = fixture(); change(data); assert.throws(() => check(data)); });
+});
+
+test('capital calculations preserve cents, including zeros and rounding', () => {
+  const allocation = fixture().prediction.allocation;
+  for (const value of [0, 0.01, 100000.01, 999999999999.99]) {
+    const amounts = capitalAmounts(value, allocation);
+    assert.equal(ASSETS.reduce((sum, { id }) => sum + Math.round(amounts[id] * 100), 0), Math.round(value * 100));
+    assert.ok(Object.values(amounts).every(amount => amount >= 0));
+  }
+  assert.deepEqual(capitalAmounts(123.45, { arg:0, ced:0, sp500:0, gold:1 }), { arg:0, ced:0, sp500:0, gold:123.45 });
+  for (const value of ['', ' ', -1, 'invalid', Infinity, 1e13]) assert.equal(capitalAmounts(value, allocation), null);
+});
+
+test('dates and months are displayed in Spanish without shifting month-end', () => {
+  assert.match(formatDate('2025-12-31'), /31.*dic.*2025/);
+  assert.equal(formatMonth('2026-01'), 'enero de 2026');
+});
+
+test('loading uses four fixed GET files and never invokes model endpoints', async () => {
+  const data = fixture();
+  const files = { 'manifest.json':data.manifest, 'prediction.json':data.prediction, 'holdout.json':data.report, 'equity-curves.json':data.curves };
+  const requests = [];
+  const loaded = await loadPublication('http://localhost/data/', async (url, options) => {
+    requests.push({ url:String(url), options });
+    return { ok:true, json:async () => files[url.pathname.split('/').at(-1)] };
+  });
+  assert.equal(loaded.prediction.month, '2026-01');
+  assert.equal(requests.length, 4);
+  assert.ok(requests.every(({ url, options }) => url.startsWith('http://localhost/data/') && !options.method));
+});
+
+test('missing files and external manifest paths fail closed', async () => {
+  await assert.rejects(loadPublication('http://localhost/data/', async () => ({ ok:false })));
+  const data = fixture(); data.manifest.files.prediction = 'https://example.com/file.json';
+  let requests = 0;
+  await assert.rejects(loadPublication('http://localhost/data/', async () => {
+    requests++; return { ok:true, json:async () => data.manifest };
+  }));
+  assert.equal(requests, 1);
+});

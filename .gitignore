@@ -14,6 +14,7 @@ artifacts/predictions/*
 !artifacts/predictions/README.md
 artifacts/publication/*
 !artifacts/publication/README.md
+web/data/*.json
 
 .DS_Store
 **/.DS_Store

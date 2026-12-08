@@ -78,7 +78,26 @@ local setup. The bind mount keeps model snapshots and predictions in the
 repository after the container stops. See [API usage](src/api/README.md) for
 request examples, configuration selection and error behavior.
 
-## Export for the future web frontend
+## Local web frontend
+
+After exporting a publication, start the static dashboard from repository root:
+
+```bash
+uv run python web/serve.py
+```
+
+Open <http://127.0.0.1:8080>. The local preview selects the newest complete
+export and serves its four JSON files, without running FastAPI or training.
+The **Asignación** tab shows monthly weights, asset icons, a capital calculator
+and the historical return/Sharpe comparison. **Evolución** plots the six
+exported strategy curves over the same dates, normalized to 100.
+
+The frontend uses only local HTML/CSS/JavaScript/SVG, supports mobile and
+keyboard interaction, and displays explicit loading/unavailable states instead
+of fabricated data. See [frontend usage](web/README.md) for package selection,
+checks and local operation. Public hosting remains a later stage.
+
+## Export publication data
 
 After training through the local API, prepare a JSON package from its saved
 snapshot:

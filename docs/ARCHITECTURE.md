@@ -44,6 +44,14 @@ writes a JSON-only package under `artifacts/publication/`. Its manifest records
 schema version, source hashes and saved configuration. Source models and
 previous exports are read-only inputs. Public deployment is a separate stage.
 
+`web/` is a buildless, static frontend. `publication.mjs` reads and validates
+the version-1 manifest, prediction, report and curves; `app.js` handles display
+and capital allocation, and `chart.js` draws a responsive SVG chart. It never
+calls the model API or downloads market data. `web/serve.py` is a local-only
+stdlib preview server mapping `/data/` to one complete export. The eventual
+static hosting layout uses that same data path; release management follows in
+the next stage.
+
 The project is organized into the following layers:
 
 ```text
