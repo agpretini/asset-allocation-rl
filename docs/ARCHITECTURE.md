@@ -48,9 +48,14 @@ previous exports are read-only inputs. Public deployment is a separate stage.
 the version-1 manifest, prediction, report and curves; `app.js` handles display
 and capital allocation, and `chart.js` draws a responsive SVG chart. It never
 calls the model API or downloads market data. `web/serve.py` is a local-only
-stdlib preview server mapping `/data/` to one complete export. The eventual
-static hosting layout uses that same data path; release management follows in
-the next stage.
+stdlib preview server serving `web/data/current.json` and immutable
+`web/data/releases/<release_id>/` files. `publication/releases.py` validates and
+prepares JSON-only release copies, then activates one through atomic pointer
+replacement. `publication/validation.py` supplies the shared export/release
+checks using only the standard library. The frontend reads the pointer once
+and retains that version's base URL for all subsequent requests. Rollback
+reactivates an existing validated ID. Export/preparation never select a release
+implicitly. Both local preview and future static hosting use this layout.
 
 The project is organized into the following layers:
 

@@ -1,6 +1,6 @@
 # Local publication export
 
-This package prepares JSON for the future static frontend. It reuses saved
+This package prepares JSON for the static frontend. It reuses saved
 inference and the existing holdout comparison; it contains no model logic.
 
 From repository root, after a successful `/retrain`:
@@ -68,7 +68,45 @@ Write failures remove the incomplete directory and preserve previous exports.
 If the process is forcibly killed, an unfinished directory without a manifest
 may remain and can be removed.
 
-Generated exports stay ignored by Git. The stage-2 frontend consumes a package
-using `uv run python web/serve.py`, which maps its files to `/data/` without
-copying them. See `web/README.md`. Atomic public releases and deployment follow
-in later stages.
+## Prepare and activate releases (stage 3)
+
+Exporting does not change what the web displays. After reviewing an export,
+prepare an immutable copy and explicitly activate it. Example from repository
+root (replace the example ID with the one printed by your export):
+
+```bash
+uv run python src/publication/releases.py prepare artifacts/publication/20261208T214309_8f141109
+uv run python src/publication/releases.py activate 20261208T214309_8f141109
+uv run python src/publication/releases.py list
+uv run python web/serve.py
+```
+
+`prepare` validates all four payloads using `validation.py`, then copies only
+their JSON to `web/data/releases/<release_id>/` through a temporary directory.
+It never changes the active pointer. Repeating preparation of identical data
+is safe; reusing an ID for different data is rejected. No model or raw market
+data is copied, and no training or downloads run.
+
+`activate` revalidates that prepared directory and atomically replaces
+`web/data/current.json`. A failed validation, write or replacement leaves the
+previous active release intact. Roll back with the same `activate` command
+and a previous prepared ID. No version is overwritten or deleted.
+
+The CLI's optional `--data-dir <directory>` goes **before** the subcommand and
+selects an isolated release root. `list` marks the active release with `*`.
+
+`current.json` contains `schema_version: 1`, `release_id`, and `activated_at`.
+It is separate from the package's unchanged version-1 `manifest.json`. The
+frontend reads the pointer once without caching, then reads the manifest and
+three files under `/data/releases/<release_id>/`. Activation during that load
+cannot mix versions. Reloading the page selects the new active release without
+restarting the preview. Prepared versions must be treated as immutable;
+retaining them keeps existing visits valid and enables rollback.
+
+The preview uses `no-store` for the pointer and immutable caching for existing
+versioned JSON. Cloud-hosting header configuration belongs to stage 4.
+Generated exports and prepared data stay ignored by Git. A process killed
+during preparation may leave a `.prepare-*` directory; it is never active and
+can be removed. A process killed before pointer replacement leaves the previous
+pointer intact. See `web/README.md` for local viewing. This stage does not
+deploy the website publicly.

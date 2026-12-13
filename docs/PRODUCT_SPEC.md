@@ -436,6 +436,14 @@ packages display an unavailable state. Production data is never replaced by
 demonstration values. Capital entry only distributes the entered amount in the
 same currency; it does not change the model signal or convert currencies.
 
+The frontend shows only an explicitly activated data release. New exports are
+prepared and validated before activation; neither exporting nor preparing
+changes the active version. Each visit loads prediction, metrics and curves
+from one immutable release, even during concurrent activation. Failed
+preparation/activation preserves the prior valid version. Rollback selects a
+previous prepared version; missing or invalid selection remains an explicit
+unavailable state instead of choosing an arbitrary export.
+
 The reward function must not be confused with evaluation metrics.
 
 The agent is trained to maximize reward.

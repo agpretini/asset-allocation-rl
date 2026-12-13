@@ -1,4 +1,4 @@
-# Local web frontend (stage 2)
+# Local web frontend
 
 Buildless HTML, CSS and browser JavaScript. No Node installation, frontend
 framework, chart CDN or running FastAPI server is needed to use the page.
@@ -8,16 +8,18 @@ From the repository root:
 ```bash
 # Run once if there is no exported package yet; this computes the local backtest:
 uv run python src/publication/export.py
-# Serve the latest complete package:
+# Prepare and activate an export (replace this ID with your export's ID):
+uv run python src/publication/releases.py prepare artifacts/publication/20261208T214309_8f141109
+uv run python src/publication/releases.py activate 20261208T214309_8f141109
+# Serve the explicitly activated version:
 uv run python web/serve.py
-# Or select a specific package:
-uv run python web/serve.py --publication artifacts/publication/<release_id> --port 8080
 ```
 
 Open <http://127.0.0.1:8080>. The server binds only to localhost and serves
-`web/` plus the selected package's four JSON files under `/data/`. Model files
-and market datasets are never exposed. Restart the preview to select a newer
-package. Stop it with Ctrl+C. Do not open `index.html` using `file://` because
+`web/` plus `data/current.json` and the prepared versions under
+`/data/releases/<release_id>/`. Model files and market datasets are never
+exposed. Activate a different version and reload the page to switch; the
+server does not need restarting. Stop it with Ctrl+C. Do not open `index.html` using `file://` because
 browser modules and JSON loading require HTTP.
 
 ## Interface
@@ -39,20 +41,29 @@ browser modules and JSON loading require HTTP.
   signals from past months and provides loading, unavailable-data and retry
   states. No fabricated fallback performance is shown.
 
-`publication.mjs` loads and checks version-1 data. `app.js` presents it and
+`publication.mjs` reads the active pointer once and checks that the version-1
+package matches its ID. It keeps using that version throughout the load.
+`app.js` presents it and
 handles tabs/calculator. `chart.js` draws responsive SVG curves without external
 dependencies. All observations, colors and comparisons remain aligned; data
 loading never calls training, prediction or analysis endpoints.
 
 ## Static files and scope
 
-`data/` is the future static data mount. The preview maps an exported package
-there without copying files. A plain static server can instead serve this
-directory after placing all four exported JSON files in `web/data/`; generated
-JSON is ignored by Git. `assets/` contains the small local icons.
+`data/` contains an explicit active pointer plus immutable prepared release
+directories. `--data-dir <directory>` optionally selects another data root for
+the local preview. A plain static server can serve the same tree directly.
+Generated JSON is ignored by Git. `assets/` contains the small local icons.
 
-Public release versioning, caching and hosting are later roadmap stages.
-This commit only adds the local frontend and preview.
+Preparing a newer export does not activate it. Rollback uses
+`uv run python src/publication/releases.py activate <previous_id>`.
+Without a valid active pointer, the page shows its unavailable-data state;
+there is no automatic fallback to an arbitrary or older export.
+
+The preview disables caching for the pointer and uses immutable caching for
+existing versioned JSON. Browser visits request a single version even while
+activation happens concurrently. Public hosting and its cache headers are stage
+4; see `src/publication/README.md` for release commands and failure behavior.
 
 ## Checks
 

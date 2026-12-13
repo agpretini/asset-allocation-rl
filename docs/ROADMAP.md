@@ -37,15 +37,18 @@ Each stage gets its own commit and push after validation.
    Asignación/Evolución tabs, Argentina/US flags, globe/bullion icons, a capital
    calculator, return/Sharpe comparison and an interactive six-strategy SVG
    chart. `web/serve.py` previews one local package without the model API.
-3. **Public release consistency (next):** versioned assets and a manifest selecting
-   one complete release; retain the previous good release on failure.
-4. **Public deployment:** HTTPS/IPv4 reachability, caching and measured first
+3. **Public release consistency (implemented):** `publication/releases.py`
+   prepares immutable JSON-only copies and activates one through atomic
+   `web/data/current.json` replacement. Shared validation rejects inconsistent
+   packages; clients pin an ID for their full load. Rollback reactivates a
+   previous prepared ID. Failed writes leave the prior active pointer intact.
+4. **Public deployment (next):** HTTPS/IPv4 reachability, caching and measured first
    visit latency. No training or backtests during visits or hosting builds.
 5. **Monthly updates:** documented local refresh, training, analysis, export,
    validation, review and publication; automate only when needed.
 
-Local export and frontend are complete. Public release selection and deployment
-remain separate stages; each stage retains its own commit and push.
+Local export, frontend and release selection are complete. Public deployment
+is the next stage; each stage retains its own commit and push.
 
 # Current Product Migration - Model B
 

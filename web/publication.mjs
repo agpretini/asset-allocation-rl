@@ -28,19 +28,21 @@ export const formatMonth = value => new Intl.DateTimeFormat('es-AR', {
 
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const close = (left, right) => Math.abs(left - right) < 1e-8;
+const validRelease = value => typeof value === 'string' && /^\d{8}T\d{6}_[0-9a-f]{8}$/.test(value);
 const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
 export function validatePublication(manifest, prediction, report, curves) {
   const fail = () => { throw new Error('Publicación incompleta o incompatible con el contrato de datos.'); };
   const metadata = manifest?.model_metadata;
-  if (manifest?.schema_version !== 1 || !metadata || !validDate(metadata.dataset_end)
+  if (manifest?.schema_version !== 1 || !validRelease(manifest.release_id) || !metadata || !validDate(metadata.dataset_end)
       || !validDate(metadata.dataset_start) || metadata.dataset_start > metadata.dataset_end
       || !Number.isFinite(Date.parse(metadata.trained_at)) || !Number.isFinite(Date.parse(manifest.created_at))) fail();
   const [year, month] = metadata.dataset_end.split('-').map(Number);
   const expectedMonth = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
   const allocation = prediction?.allocation;
   if (prediction?.month !== expectedMonth || prediction?.prediction?.signal_date !== metadata.dataset_end
+      || prediction?.prediction?.target_period !== expectedMonth
       || !allocation || Object.keys(allocation).length !== ASSETS.length
       || ASSETS.some(({ id }) => !finite(allocation[id]) || allocation[id] < 0 || allocation[id] > 1)
       || !close(Object.values(allocation).reduce((sum, value) => sum + value, 0), 1)) fail();
@@ -62,18 +64,25 @@ export function validatePublication(manifest, prediction, report, curves) {
 }
 
 export async function loadPublication(base, request = fetch) {
-  const read = async name => {
-    const response = await request(new URL(name, base), { cache: 'no-store' });
+  const read = async (name, root = base, cache = 'default') => {
+    const response = await request(new URL(name, root), { cache });
     if (!response.ok) throw new Error(`No se pudo cargar ${name}.`);
     return response.json();
   };
-  const manifest = await read('manifest.json');
+  // Capture the active ID once; keep using its immutable URLs during loading.
+  const pointer = await read('current.json', base, 'no-store');
+  if (pointer?.schema_version !== 1 || !validRelease(pointer.release_id)) {
+    throw new Error('No hay una versión activa válida.');
+  }
+  const releaseBase = new URL(`releases/${pointer.release_id}/`, base);
+  const manifest = await read('manifest.json', releaseBase);
   // Only local, fixed filenames from the version-1 contract may be requested.
   const expected = { prediction: 'prediction.json', holdout: 'holdout.json', equity_curves: 'equity-curves.json' };
-  if (manifest.schema_version !== 1 || Object.entries(expected).some(([key, file]) => manifest.files?.[key] !== file)) {
+  if (manifest.schema_version !== 1 || manifest.release_id !== pointer.release_id
+      || Object.entries(expected).some(([key, file]) => manifest.files?.[key] !== file)) {
     throw new Error('Formato de publicación no compatible.');
   }
-  const [prediction, report, curves] = await Promise.all(Object.values(expected).map(read));
+  const [prediction, report, curves] = await Promise.all(Object.values(expected).map(name => read(name, releaseBase)));
   return validatePublication(manifest, prediction, report, curves);
 }
 

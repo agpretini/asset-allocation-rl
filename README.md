@@ -83,11 +83,16 @@ request examples, configuration selection and error behavior.
 After exporting a publication, start the static dashboard from repository root:
 
 ```bash
+# Replace the example ID with the one printed by your export:
+uv run python src/publication/releases.py prepare artifacts/publication/20261208T214309_8f141109
+uv run python src/publication/releases.py activate 20261208T214309_8f141109
 uv run python web/serve.py
 ```
 
-Open <http://127.0.0.1:8080>. The local preview selects the newest complete
-export and serves its four JSON files, without running FastAPI or training.
+Open <http://127.0.0.1:8080>. The frontend reads the explicitly activated
+release, without running FastAPI or training. Exporting or preparing another
+package does not change the active one. To roll back, activate a previous ID.
+Reload the page to select the changed version; the server need not restart.
 The **Asignación** tab shows monthly weights, asset icons, a capital calculator
 and the historical return/Sharpe comparison. **Evolución** plots the six
 exported strategy curves over the same dates, normalized to 100.

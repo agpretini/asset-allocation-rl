@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import logging
-import math
 import shutil
 import sys
 from datetime import UTC, datetime
@@ -21,6 +20,7 @@ from agents.training import QLearningTrainingConfig
 from backtesting.holdout import run_holdout_comparison
 from config.paths import PROJECT_ROOT
 from prediction.next_allocation import predict_allocations
+from publication.validation import validate_publication
 from simulation.market_simulator import ASSET_KEYS, SimulationConfig
 
 logger = logging.getLogger(__name__)
@@ -65,7 +65,6 @@ def export_publication(
         include_curves=True,
     )
     curves = holdout.pop("equity_curves")
-    _validate_results(prediction, holdout, curves)
     now = datetime.now(UTC)
     release_id = f"{now:%Y%m%dT%H%M%S}_{uuid4().hex[:8]}"
     manifest = {
@@ -90,6 +89,7 @@ def export_publication(
         "equity-curves.json": curves,
         "manifest.json": manifest,
     }
+    validate_publication(manifest, prediction, holdout, curves)
     # Serialize first; reject NaN/Infinity before creating any output directory.
     documents = {
         name: json.dumps(payload, indent=2, allow_nan=False) + "\n"
@@ -105,35 +105,6 @@ def export_publication(
         raise
     logger.info("Publication exported to %s", destination)
     return destination
-
-
-def _validate_results(prediction: dict, holdout: dict, curves: dict) -> None:
-    """Check the small cross-file contract before writing a publication."""
-    weights = prediction["allocation"]
-    if any(not 0 <= weight <= 1 for weight in weights.values()) or not math.isclose(
-        sum(weights.values()),
-        1.0,
-    ):
-        raise ValueError("prediction weights must be nonnegative and sum to one")
-    dates = curves["dates"]
-    if (
-        len(dates) != holdout["holdout_months"] + 1
-        or dates != sorted(set(dates))
-        or dates[0] != holdout["training_end"]
-        or dates[1] != holdout["holdout_start"]
-        or dates[-1] != holdout["holdout_end"]
-        or set(curves["series"]) != {row["strategy"] for row in holdout["results"]}
-    ):
-        raise ValueError("equity curves must cover the same holdout as the report")
-    for row in holdout["results"]:
-        values = curves["series"][row["strategy"]]
-        if (
-            len(values) != len(dates)
-            or values[0] != 1.0
-            or not math.isclose(values[-1], row["final_value"])
-            or not math.isclose(values[-1] - 1, row["total_return"], abs_tol=1e-12)
-        ):
-            raise ValueError("equity curve values do not match reported returns")
 
 
 def main() -> None:

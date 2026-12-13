@@ -1,7 +1,12 @@
-# Publication data mount
+# Versioned publication data
 
-`web/serve.py` maps the selected local publication to `/data/` without copying
-its files here. For a plain static server, place one complete export's
-`manifest.json`, `prediction.json`, `holdout.json` and `equity-curves.json` in
-this directory. Generated JSON is ignored by Git. Never place model weights or
-the market dataset here. Public release selection belongs to stage 3.
+`releases/<release_id>/` contains each prepared package's four JSON files.
+`current.json` explicitly selects the active ID; it is written atomically only
+by `src/publication/releases.py activate`. Preparing or exporting data does not
+change that selection. The frontend captures it once per page load and reads
+the package under its immutable URL. Reload after activation or rollback.
+
+All generated JSON is ignored by Git. Keep previous releases for existing
+visits and rollback. Never modify their files in place or put model weights or
+market history here. Both the local preview and future static hosting use
+this directory structure. See `src/publication/README.md` for commands.
