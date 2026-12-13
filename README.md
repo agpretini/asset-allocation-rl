@@ -100,7 +100,8 @@ exported strategy curves over the same dates, normalized to 100.
 The frontend uses only local HTML/CSS/JavaScript/SVG, supports mobile and
 keyboard interaction, and displays explicit loading/unavailable states instead
 of fabricated data. See [frontend usage](web/README.md) for package selection,
-checks and local operation. Public hosting remains a later stage.
+checks and local operation. Vercel preparation is available without deploying;
+see [Vercel preparation](docs/VERCEL.md).
 
 ## Export publication data
 

@@ -42,13 +42,17 @@ Each stage gets its own commit and push after validation.
    `web/data/current.json` replacement. Shared validation rejects inconsistent
    packages; clients pin an ID for their full load. Rollback reactivates a
    previous prepared ID. Failed writes leave the prior active pointer intact.
-4. **Public deployment (next):** HTTPS/IPv4 reachability, caching and measured first
-   visit latency. No training or backtests during visits or hosting builds.
+4. **Vercel preparation (implemented; deployment deferred):** local static
+   Build Output API package with validated JSON, cache rules and Git
+   auto-deployments disabled. No training, network or deployment in the builder.
+   HTTPS/IPv4, effective CDN headers and first-visit latency remain pending
+   until an explicitly authorized public deployment; see `docs/VERCEL.md`.
 5. **Monthly updates:** documented local refresh, training, analysis, export,
    validation, review and publication; automate only when needed.
 
-Local export, frontend and release selection are complete. Public deployment
-is the next stage; each stage retains its own commit and push.
+Local export, frontend, release selection and Vercel packaging are complete.
+Public activation and network checks are deliberately deferred. Each stage
+retains its own commit and push.
 
 # Current Product Migration - Model B
 

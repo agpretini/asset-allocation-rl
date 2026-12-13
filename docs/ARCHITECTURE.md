@@ -55,7 +55,15 @@ replacement. `publication/validation.py` supplies the shared export/release
 checks using only the standard library. The frontend reads the pointer once
 and retains that version's base URL for all subsequent requests. Rollback
 reactivates an existing validated ID. Export/preparation never select a release
-implicitly. Both local preview and future static hosting use this layout.
+implicitly. Both local preview and static hosting use this layout.
+
+`publication/build_vercel.py` prepares a stdlib-only Build Output API v3
+artifact under `.vercel/output/`. It validates prepared releases and snapshots
+the active pointer before staging an explicit public-file allowlist. It keeps
+prior versions, never includes model/data files, and performs no network or
+model operations. `web/vercel-output.json` owns static routing and cache rules;
+root `vercel.json` disables Git deployments. Publication is a separate manual
+`vercel deploy --prebuilt` action; see `docs/VERCEL.md`.
 
 The project is organized into the following layers:
 

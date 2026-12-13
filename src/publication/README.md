@@ -104,9 +104,24 @@ restarting the preview. Prepared versions must be treated as immutable;
 retaining them keeps existing visits valid and enables rollback.
 
 The preview uses `no-store` for the pointer and immutable caching for existing
-versioned JSON. Cloud-hosting header configuration belongs to stage 4.
+versioned JSON. Vercel header configuration is packaged by `build_vercel.py`.
 Generated exports and prepared data stay ignored by Git. A process killed
 during preparation may leave a `.prepare-*` directory; it is never active and
 can be removed. A process killed before pointer replacement leaves the previous
 pointer intact. See `web/README.md` for local viewing. This stage does not
 deploy the website publicly.
+
+## Prepare Vercel output (stage 4, deployment deferred)
+
+```bash
+.venv/bin/python src/publication/build_vercel.py
+```
+
+`build_vercel.py` uses only stdlib and the shared validator. It snapshots the
+active pointer and all prepared versions, then stages an explicit list of
+public frontend files plus each release's four JSON files. Model files and
+extra files are excluded. An invalid release fails before replacing the prior
+build. It writes `.vercel/output/{config.json,static/}` without networking,
+training, activation or a Vercel account. Rebuild after local activation to
+change the packaged selection. See [Vercel preparation](../../docs/VERCEL.md)
+for caching, local preview and future manual deployment.

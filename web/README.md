@@ -1,4 +1,4 @@
-# Local web frontend
+# Static web frontend
 
 Buildless HTML, CSS and browser JavaScript. No Node installation, frontend
 framework, chart CDN or running FastAPI server is needed to use the page.
@@ -62,8 +62,12 @@ there is no automatic fallback to an arbitrary or older export.
 
 The preview disables caching for the pointer and uses immutable caching for
 existing versioned JSON. Browser visits request a single version even while
-activation happens concurrently. Public hosting and its cache headers are stage
-4; see `src/publication/README.md` for release commands and failure behavior.
+activation happens concurrently. Vercel cache rules live in
+`vercel-output.json`; `src/publication/build_vercel.py` prepares a public-only
+package in `.vercel/output/` without deploying. HTML/JS/CSS/SVG revalidate;
+versioned JSON is immutable and the active pointer is never cached. See
+[Vercel preparation](../docs/VERCEL.md) for commands and pending public checks,
+and `src/publication/README.md` for release commands and failure behavior.
 
 ## Checks
 

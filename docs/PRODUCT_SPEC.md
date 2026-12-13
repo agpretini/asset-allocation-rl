@@ -444,6 +444,10 @@ preparation/activation preserves the prior valid version. Rollback selects a
 previous prepared version; missing or invalid selection remains an explicit
 unavailable state instead of choosing an arbitrary export.
 
+Public-hosting preparation is local and static: a validated web/JSON artifact
+can be built without uploading it or running the model. Git pushes do not
+automatically deploy. Public activation remains an explicit later action.
+
 The reward function must not be confused with evaluation metrics.
 
 The agent is trained to maximize reward.

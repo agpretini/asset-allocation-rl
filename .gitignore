@@ -6,6 +6,8 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+.vercel/*
+!.vercel/README.md
 
 # Local API snapshots and predictions; keep their documentation versioned.
 artifacts/model/*
