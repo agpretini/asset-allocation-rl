@@ -66,3 +66,5 @@ analysis/runs/model_b_synthetic_trial_169/forecast/**/training_history.csv
 # Corrected Model B research outputs; keep per-run documentation.
 analysis/hyperparameter_search/model_b_corrected_*/**
 !analysis/hyperparameter_search/model_b_corrected_*/README.md
+# Local Vercel credentials and environment files.
+.env*

@@ -6,6 +6,7 @@ frontend and validated JSON releases. Both directories are generated and
 ignored by Git, including their `data/releases/<id>/` and `assets/` children.
 Never edit them manually. Rebuilding replaces only `output/`.
 
-A future `vercel link` may create a local `project.json`; it is also ignored.
+`project.json` links this checkout to `agpretini/asset-allocation-rl` and is
+also ignored. CLI-generated files in this directory remain local.
 No account, project or deployment is created by the Python builder.
 See [deployment preparation](../docs/VERCEL.md).

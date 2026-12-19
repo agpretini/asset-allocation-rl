@@ -10,7 +10,7 @@ not a copy of generated analysis: reproducible evidence and charts live under
 | `DATA_DECISIONS.md` | Data universe, frequency, return construction, causality, and simulator data boundaries. |
 | `ARCHITECTURE.md` | Module boundaries and the target implementation flow for the Model B product. |
 | `DEVELOPEMENT_GUIDELINES.md` | Engineering, test, linting, and contribution conventions. |
-| `VERCEL.md` | Local static packaging, cache policy and deferred manual publication/checks. |
+| `VERCEL.md` | Public URL, local static packaging, cache policy and manual updates/checks. |
 | `ROADMAP.md` | Completed milestones, current migration work, and explicitly deferred work. |
 
 When documents overlap, use this precedence: the product decision rule belongs

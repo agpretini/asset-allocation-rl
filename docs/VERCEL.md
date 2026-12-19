@@ -1,10 +1,28 @@
-# Vercel: preparado, sin publicar
+# Vercel: sitio publicado y actualizaciones manuales
 
 El frontend se publica como archivos estáticos. Entrenamiento, inferencia y
 backtest siguen ejecutándose localmente; Vercel solo recibe la web y los JSON
 validados. No necesita Docker, FastAPI ni un modelo PKL/ONNX en el servidor.
 
-## Preparar ahora (solo local)
+## Sitio publicado
+
+- URL pública: <https://asset-allocation-rl.vercel.app>.
+- Proyecto: `agpretini/asset-allocation-rl`, plan Hobby, preset **Other**.
+- Release inicial: `20261219T161655_c55d7c5f` (`double_q_model_b`).
+- Deployment inicial: `dpl_PLdWdyCWPNDRJcDjhxCxEsiZ47ab`, publicado el
+  2026-12-19. Sin funciones ni builds del modelo en Vercel.
+- Checkout vinculado localmente; los metadatos de `.vercel/` y archivos `.env*`
+  están ignorados. No hay conexión Git ni despliegues automáticos por push.
+
+HTTPS e IPv4 respondieron HTTP 200 sin sesión de Vercel. Se comprobaron las
+cabeceras de caché de la tabla de abajo, HTTP 404 para recursos inexistentes y
+archivos privados, y las dos pestañas en Chrome para escritorio/móvil sin
+errores de JavaScript ni solicitudes fallidas. El dashboard quedó visible en
+676 ms con caché desactivada y 253 ms en una carga repetida, en una medición
+puntual desde esta máquina; no son garantías de latencia. El HTML por curl
+IPv4 tuvo TTFB de 0,72 s.
+
+## Preparar una actualización (solo local)
 
 Desde la raíz del repo, con una release ya preparada y activada:
 
@@ -59,20 +77,27 @@ Las rutas inexistentes no se redirigen al HTML; un JSON faltante sigue siendo
 un error explícito. Las reglas siguen la
 [configuración de Build Output](https://vercel.com/docs/build-output-api/configuration).
 
-## Publicar más adelante (NO ejecutado)
+## Publicar una actualización
 
-Este paso crea un sitio accesible por red, incluso si se llama "preview".
-No está incluido en la preparación actual.
+El sitio ya está en producción. Cada actualización sigue siendo manual y
+publica un paquete local validado; incluso un deployment de revisión crea
+una URL accesible por red.
 
-1. Tener cuenta de Vercel y su CLI instalada. Desde la raíz del repo, ejecutar
-   `vercel login` y `vercel link`; elegir el proyecto y framework **Other**.
-   No importar el repositorio para generar builds automáticos.
+1. Tener la CLI oficial instalada (`npm install -g vercel`, si se administra
+   Node con npm). Desde un checkout nuevo, ejecutar `vercel login` y
+   `vercel link --scope agpretini --project asset-allocation-rl --yes`. El
+   checkout usado para el primer deployment ya está vinculado. El proyecto
+   usa framework **Other**. No conectar Git para generar builds automáticos.
 2. Regenerar y revisar el paquete local con el comando anterior. No ejecutar
    `vercel build`: los datos locales ignorados por Git ya están empaquetados.
-3. Cuando se decida publicar, ejecutar `vercel deploy --prebuilt` para una URL
-   de revisión. Ese comando ya crea un deployment; no es una prueba local.
-4. Revisar la URL y, cuando corresponda publicar en producción, usar
-   `vercel deploy --prebuilt --prod` desde la misma raíz.
+3. Opcionalmente ejecutar `vercel deploy --prebuilt --scope agpretini
+   --project asset-allocation-rl` para una URL de revisión. Ese comando ya
+   crea un deployment; no es una prueba local.
+4. Para actualizar el sitio público, ejecutar desde la raíz:
+
+```bash
+vercel deploy --prebuilt --prod --scope agpretini --project asset-allocation-rl
+```
 
 El [modo prebuilt](https://vercel.com/docs/cli/deploy#prebuilt) sube el resultado
 preparado en `.vercel/output`; el flujo no sube el repo como código de una API.
@@ -86,18 +111,15 @@ local no cambia un sitio publicado. Cada actualización requiere volver a
 preparar y publicar. Para rollback, activar un ID anterior, reconstruir y
 publicar de nuevo; también se puede restaurar un deployment anterior en Vercel.
 
-## Comprobaciones pendientes hasta publicar
+## Comprobar cada publicación
 
-No se creó ni vinculó un proyecto Vercel en esta etapa. HTTPS, acceso IPv4,
-cabeceras efectivas del CDN y latencia pública requieren una URL desplegada.
-Cuando exista, comprobar desde una terminal:
+Repetir las comprobaciones públicas después de cada actualización:
 
 ```bash
-# Reemplazar por la URL real antes de ejecutar:
-URL=https://tu-proyecto.vercel.app
+URL=https://asset-allocation-rl.vercel.app
 curl -4 -I "$URL/"
 curl -4 -I "$URL/data/current.json"
-curl -4 -I "$URL/data/releases/20261208T214309_8f141109/prediction.json"
+curl -4 -I "$URL/data/releases/20261219T161655_c55d7c5f/prediction.json"
 curl -4 -I "$URL/no-existe.json"
 curl -4 -s -o /dev/null -w 'TTFB=%{time_starttransfer}s total=%{time_total}s\n' "$URL/"
 ```
@@ -105,5 +127,5 @@ curl -4 -s -o /dev/null -w 'TTFB=%{time_starttransfer}s total=%{time_total}s\n' 
 Usar el ID efectivamente publicado. Revisar las dos pestañas en escritorio y
 móvil. Medir además la primera carga con caché desactivada en Network del
 navegador y repetir con caché activada; el tiempo del HTML por sí solo no mide
-la carga de los JSON ni el render del gráfico. No se promete una latencia
-pública hasta medirla.
+la carga de los JSON ni el render del gráfico. Registrar la medición y su
+contexto; la latencia cambia con la conexión y la ubicación del visitante.

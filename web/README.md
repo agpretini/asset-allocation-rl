@@ -68,7 +68,7 @@ activation happens concurrently. Vercel cache rules live in
 `vercel-output.json`; `src/publication/build_vercel.py` prepares a public-only
 package in `.vercel/output/` without deploying. HTML/JS/CSS/SVG revalidate;
 versioned JSON is immutable and the active pointer is never cached. See
-[Vercel preparation](../docs/VERCEL.md) for commands and pending public checks,
+[Vercel preparation](../docs/VERCEL.md) for the public URL, manual updates and public checks,
 and `src/publication/README.md` for release commands and failure behavior.
 
 ## Checks

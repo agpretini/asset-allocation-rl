@@ -42,17 +42,18 @@ Each stage gets its own commit and push after validation.
    `web/data/current.json` replacement. Shared validation rejects inconsistent
    packages; clients pin an ID for their full load. Rollback reactivates a
    previous prepared ID. Failed writes leave the prior active pointer intact.
-4. **Vercel preparation (implemented; deployment deferred):** local static
-   Build Output API package with validated JSON, cache rules and Git
-   auto-deployments disabled. No training, network or deployment in the builder.
-   HTTPS/IPv4, effective CDN headers and first-visit latency remain pending
-   until an explicitly authorized public deployment; see `docs/VERCEL.md`.
+4. **Vercel deployment (implemented):** static Build Output API package with
+   validated JSON, cache rules and Git auto-deployments disabled. Published at
+   `https://asset-allocation-rl.vercel.app`; HTTPS/IPv4, public cache headers,
+   desktop/mobile interaction and a first/repeat load measurement verified.
+   Model operations remain local. Future deployments are manual; see
+   `docs/VERCEL.md`.
 5. **Monthly updates:** documented local refresh, training, analysis, export,
    validation, review and publication; automate only when needed.
 
-Local export, frontend, release selection and Vercel packaging are complete.
-Public activation and network checks are deliberately deferred. Each stage
-retains its own commit and push.
+Local export, frontend, release selection and public Vercel deployment are
+complete. Each stage retains its own commit and push. Monthly refresh
+procedures remain the next stage.
 
 # Model B performance research
 
