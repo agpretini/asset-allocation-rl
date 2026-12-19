@@ -132,7 +132,7 @@ def predict_allocations(
         latest_index,
         PortfolioContext(weights=starting_weights),
     )
-    q_values, state_source, nearest_distance = _resolve_q_values(
+    q_values, state_source, nearest_distance = resolve_q_values(
         agent=agent,
         state=latest_state,
     )
@@ -272,7 +272,7 @@ def _calculate_latest_return_score(
     )
 
 
-def _resolve_q_values(
+def resolve_q_values(
     agent: QLearningAgent,
     state: list[float],
 ) -> tuple[list[float], str, float]:

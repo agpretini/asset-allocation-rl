@@ -36,6 +36,9 @@ then delegates to `backtesting/holdout.py`. That module composes the existing
 splitter, training function, frozen Model B policy, baseline backtests and
 metric/comparison reports. It retrains only on pre-holdout train + validation
 history and returns a comparison without modifying the production snapshot.
+For Double Q the shared modal and drift backtests apply the half-step execution
+rule and common turnover fees. The versioned JSON identifies that rule, so the
+web calculator can apply the half step to user-entered current weights.
 
 `agents/artifacts.py` resolves active snapshots for both the API and the local
 `publication/export.py` CLI. The exporter composes saved inference and one
@@ -64,6 +67,15 @@ prior versions, never includes model/data files, and performs no network or
 model operations. `web/vercel-output.json` owns static routing and cache rules;
 root `vercel.json` disables Git deployments. Publication is a separate manual
 `vercel deploy --prebuilt` action; see `docs/VERCEL.md`.
+
+`experiments/model_b.py` composes existing training and backtest primitives for
+execution/modal diagnostics. `experiments/model_b_search.py`, called by
+`experiments/mode_comparison/run.py`, reserves the test tail and ranks candidates
+only on preceding rolling validation windows and multiple seeds. A separate
+evaluate command trains the frozen winner/reference on pre-test history.
+`backtesting/holdout.py` shares baseline construction; prediction exposes its
+existing Q-value fallback for modal replay. Research outputs never update
+production configuration or publication pointers. See the runner README.
 
 The project is organized into the following layers:
 

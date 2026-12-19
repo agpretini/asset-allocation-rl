@@ -53,10 +53,11 @@ def client(
     return TestClient(app)
 
 
-def test_default_config_is_selected_synthetic_model() -> None:
+def test_default_config_is_double_q_model_b() -> None:
     config, feature_mode = load_model_config()
     assert config.training_mode == "synthetic"
-    assert config.episodes == 54000
+    assert config.episodes == 8000
+    assert config.algorithm == "double_q_learning"
     assert feature_mode == "compact_regime"
 
 
@@ -71,13 +72,18 @@ def test_empty_retrain_body_uses_default(
         assert response.json()["config"] == DEFAULT_MODEL_CONFIG
 
 
+@pytest.mark.parametrize("algorithm", ["q_learning", "double_q_learning"])
 def test_retrain_then_predict_without_training(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
+    algorithm: str,
 ) -> None:
+    with (models.CONFIG_DIR / "tiny.yaml").open("a") as config_file:
+        config_file.write(f"algorithm: {algorithm}\n")
     response = client.post("/retrain", json={"config": "tiny"})
     assert response.status_code == 200
+    assert response.json()["training_config"]["algorithm"] == algorithm
     assert response.json()["dataset_end"] == "2026-09-30"
     snapshot = service.PROJECT_ROOT / response.json()["model"]
     model_before = (snapshot / "trained_model.json").read_bytes()

@@ -23,8 +23,8 @@ curl -X POST http://127.0.0.1:8000/retrain \
 ```
 
 The optional body selects a YAML filename in `src/config/`, without its
-extension. The default is the committed trial-169 configuration: 54,000
-synthetic episodes and `compact_regime`. To expose another trial, save its
+extension. The default is `double_q_model_b` with 8,000 synthetic episodes and
+`compact_regime`. The example explicitly selects the previous Q-learning model. To expose another trial, save its
 fixed parameters as another operational YAML; HPO search-space files are not
 individual model configurations.
 
@@ -37,6 +37,12 @@ A successful run saves an immutable snapshot of the Q-table, dataset and
 configuration, then atomically updates `artifacts/model/current.json`.
 Training or save failures leave the previous model available. Old snapshots
 remain local so saved predictions retain their model reference.
+
+The named YAML also selects the training algorithm. Existing configs use
+tabular Q-learning by default. Sending `{"config":"double_q_model_b"}`
+explicitly trains and activates Double Q-learning through the same endpoint.
+Prediction reads the selected snapshot with the existing interface. The
+web calculator applies the half step when the user enters current weights.
 
 ## Predict
 
@@ -81,20 +87,20 @@ The response includes `training_start/end`, `holdout_start/end`,
 `sp500_gold_50_50`, `equal_weight`, `momentum`, and `inverse_volatility`.
 `total_return` is compounded return over the entire holdout (0.25 means 25%);
 `final_value` starts from 1.0. CAGR and annualized Sharpe use the existing
-metrics, with annual risk-free rate 0. Model B and rule-based returns deduct
-the existing 1.4% turnover cost; passive benchmarks retain their existing
-no-cost convention. `model_minus_baselines` reports metric differences,
-including total return and Sharpe.
+metrics, with annual risk-free rate 0. For Double Q, the model applies a half
+step from drifted holdings toward the modal target. All five references use
+the same drift and turnover fees of 1.4%, including the initial trades.
+Legacy Q-learning snapshots keep their original accounting. The report
+identifies the Double Q rule as `execution: modal_half_step_with_drift`.
+`model_minus_baselines` reports metric differences.
 
-Every strategy covers exactly the same 24 return months, including the first
-holdout month's return. Market features use only past observations; the
-evaluation Q-table stays frozen. The backtest follows the repository's
-cost-aware execution policy, while `/predict` publishes the modal strategic
-target. This is a historical evaluation of a selected configuration, not a
-claim that configuration selection never saw these historical periods.
+Every strategy covers the same 24 return months. Market features use only
+information through the previous month. The evaluation Q-table stays frozen.
+`/predict` publishes the modal target. The historical window has already been
+examined in research.
 
-Analysis is a synchronous POST because it trains an evaluation model and can
-take considerable time with the default 54,000 episodes. It shares the
+Analysis is a synchronous POST because the separate evaluation model trains
+with 8,000 episodes by default. It shares the
 single-operation lock and returns HTTP 409 if no snapshot exists or the server
 is busy, or HTTP 422 if history is too short. The report is returned as JSON;
 it does not write analytical files.

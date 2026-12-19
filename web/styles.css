@@ -25,6 +25,12 @@ h2 { font-size:1.08rem; font-weight:600; }
 .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:.76rem; font-weight:600; color:var(--muted); }
 .capital-field { width:280px; max-width:100%; display:grid; gap:6px; }
 .capital-field label { font-size:.875rem; font-weight:500; }
+.current-weights { min-width:0; margin:0 0 16px; padding:12px; border:1px solid var(--line); border-radius:8px; }
+.current-weights legend { font-size:.9rem; font-weight:600; }
+.current-weights p { margin:0 0 10px; }
+.weight-inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+.weight-inputs label { display:grid; gap:4px; font-size:.8rem; }
+.weight-inputs input { width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
 .capital-input { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--surface); }
 .capital-input:focus-within { border-color:var(--sp500); }
 .capital-input input { min-width:0; width:100%; border:0; color:var(--ink); background:transparent; outline:none; font-variant-numeric:tabular-nums; }

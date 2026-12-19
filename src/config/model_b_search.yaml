@@ -1,0 +1,13 @@
+# Research only. Does not replace the selected production model.
+base_model: selected_synthetic_model
+seeds: [7, 42, 99]
+train_months: 48
+validation_months: 12
+test_months: 24
+selection_policy: modal
+benchmark: inverse_volatility
+search_space:
+  episodes: [2000, 8000]
+  learning_rate: [0.02, 0.05]
+  learning_rate_schedule: [constant, visit_decay]
+  epsilon_decay: [0.95, 0.9995]

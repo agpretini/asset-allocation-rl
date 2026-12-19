@@ -436,6 +436,12 @@ packages display an unavailable state. Production data is never replaced by
 demonstration values. Capital entry only distributes the entered amount in the
 same currency; it does not change the model signal or convert currencies.
 
+The default learner is tabular Double Q-learning with 8,000 synthetic episodes.
+Its monthly target is the same deterministic modal signal. The web calculator
+can apply half the distance from the portfolio's current weights to that target.
+The historical Double Q report follows this half step from drifted positions
+and charges all strategies 1.4% of turnover starting from equal weights.
+
 The frontend shows only an explicitly activated data release. New exports are
 prepared and validated before activation; neither exporting nor preparing
 changes the active version. Each visit loads prediction, metrics and curves
@@ -447,6 +453,15 @@ unavailable state instead of choosing an arbitrary export.
 Public-hosting preparation is local and static: a validated web/JSON artifact
 can be built without uploading it or running the model. Git pushes do not
 automatically deploy. Public activation remains an explicit later action.
+
+Research selection of a replacement Model B uses rolling historical validation
+and multiple seeds. Its default objective is mean net Sharpe excess over a
+predeclared inverse-volatility benchmark minus dispersion across window/seed
+results; the default selection policy is the published modal target. Reserved
+historical test metrics are evaluated only after freezing selection. Previously
+inspected periods remain exploratory evidence, even after correcting code
+separation. Promotion requires an explicit review; the operational model and
+the public data release are unchanged by an experiment.
 
 The reward function must not be confused with evaluation metrics.
 

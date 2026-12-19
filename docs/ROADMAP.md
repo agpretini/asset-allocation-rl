@@ -54,6 +54,15 @@ Local export, frontend, release selection and Vercel packaging are complete.
 Public activation and network checks are deliberately deferred. Each stage
 retains its own commit and push.
 
+# Model B performance research
+
+The corrected search and turnover experiments are complete. The local app
+uses Double Q-learning with 8,000 synthetic episodes and a half-step calculator.
+The historical comparison uses drifted weights and common turnover fees.
+The 8,000-episode comparison found higher mean returns than single Q-learning,
+with mixed Sharpe results and a higher mean maximum drawdown. Evaluate later
+market months as they become available.
+
 # Current Product Migration - Model B
 
 ## Status

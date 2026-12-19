@@ -88,3 +88,33 @@ def test_changing_holdout_returns_cannot_change_training(
     changed.loc[changed.index[72] :, "r_sp500"] += 0.1
     holdout.run_holdout_comparison(changed, config)
     pd.testing.assert_frame_equal(inputs[0], inputs[1])
+
+
+def test_double_q_holdout_replays_half_step_with_drift_and_fees(
+    market_history: pd.DataFrame, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from agents.q_learning import QLearningAgent
+    from env.action_space import generate_action_space
+
+    action_space = generate_action_space()
+    agent = QLearningAgent(len(action_space))
+    agent.q_table["0.0|0.0|0.0|0.0"] = [1.0] + [0.0] * (len(action_space) - 1)
+    monkeypatch.setattr(
+        holdout, "train_allocation_model", lambda *args: SimpleNamespace(agent=agent)
+    )
+    result = holdout.run_holdout_comparison(
+        market_history,
+        QLearningTrainingConfig(episodes=1, algorithm="double_q_learning"),
+        include_curves=True,
+    )
+    assert result["execution"] == "modal_half_step_with_drift"
+    first = market_history.iloc[72]
+    # Moving halfway from 25% each to 100% Argentina trades 37.5% of capital.
+    gross = (
+        1 + 0.625 * first.r_arg + 0.125 * (first.r_ced + first.r_sp500 + first.r_gold)
+    )
+    series = result["equity_curves"]["series"]
+    assert series["model_b"][1] == pytest.approx((1 - 0.014 * 0.375) * gross)
+    assert series["sp500"][1] == pytest.approx((1 - 0.014 * 0.75) * (1 + first.r_sp500))

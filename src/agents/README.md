@@ -43,3 +43,11 @@ Hyperparameter search for the tabular agent is implemented in
 
 Portfolio behavior analysis for trained agent outputs is implemented in
 `src/analysis/portfolio.py`.
+
+`double_q_learning.py` implements the tabular Double Q update. Each transition
+updates one table, using that table to select the next action and the other to
+estimate its value. The existing trainer selects the implementation from
+`QLearningTrainingConfig.algorithm`. Both expose a single Q table to the
+policy and save the same inference snapshot format. Double Q exports the mean
+of the two estimators. This file is for inference rather than resuming Double Q
+training. Training metadata records the selected algorithm.

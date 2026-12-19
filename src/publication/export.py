@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import logging
+import re
 import shutil
 import sys
 from datetime import UTC, datetime
@@ -29,9 +30,17 @@ logger = logging.getLogger(__name__)
 def export_publication(
     artifacts_root: Path = PROJECT_ROOT / "artifacts",
     output_root: Path | None = None,
+    *,
+    snapshot_id: str | None = None,
 ) -> Path:
     """Reuse saved inference and pre-holdout training; never replace source files."""
-    snapshot, metadata = load_current_snapshot(artifacts_root)
+    if snapshot_id is None:
+        snapshot, metadata = load_current_snapshot(artifacts_root)
+    else:
+        if not re.fullmatch(r"run_[a-zA-Z0-9_]+", snapshot_id):
+            raise ValueError("invalid model snapshot ID")
+        snapshot = artifacts_root / "model" / snapshot_id
+        metadata = json.loads((snapshot / "metadata.json").read_text(encoding="utf-8"))
     model_path = snapshot / "trained_model.json"
     dataset_path = snapshot / "monthly_dataset.parquet"
     dataset = pd.read_parquet(dataset_path)
@@ -114,9 +123,14 @@ def main() -> None:
         "--artifacts-dir", type=Path, default=PROJECT_ROOT / "artifacts"
     )
     parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--snapshot", help="Export a staged model snapshot by ID")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    export_publication(artifacts_root=args.artifacts_dir, output_root=args.output_dir)
+    export_publication(
+        artifacts_root=args.artifacts_dir,
+        output_root=args.output_dir,
+        snapshot_id=args.snapshot,
+    )
 
 
 if __name__ == "__main__":

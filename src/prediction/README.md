@@ -34,18 +34,17 @@ Training parameters are intentionally not duplicated as CLI arguments. The
 runner reads them from:
 
 ```text
-src/config/selected_synthetic_model.yaml
+src/config/double_q_model_b.yaml
 ```
 
 The shared `config/models.py` loader reads `episodes`, `training_mode`
 (`historical` or `synthetic`),
 seed, learning rate and schedule, discount factor, epsilon schedule, and state
-precision. The current product configuration is the selected Model B setup from
-trial 169: 54,000 synthetic episodes, seed 42, constant learning rate 0.05,
-discount factor 0.95, epsilon 0.50 decaying to 0.02, and `compact_regime`.
-Its initial HPO ranking predated the corrected cost-aware evaluator; the
-committed selected-model run records the corrected-policy evaluation and the
-fixed configuration remains fully reproducible.
+precision. The default is Double Q-learning with 8,000 synthetic episodes,
+seed 42, a constant learning rate of 0.05, discount factor 0.95, and epsilon
+decay 0.9995 toward a floor of 0.02. The previous trial 169 is available through
+the named API configuration `selected_synthetic_model`. The public web
+calculator can apply a half step from user-entered pre-trade weights.
 
 The runner currently uses an equal-weight execution reference
 `[0.25, 0.25, 0.25, 0.25]`. This reference is retained for myopic diagnostics;
@@ -58,3 +57,7 @@ The runner writes dated artifacts under `analysis/forecasts/standard/`:
 - `allocation_predictions.csv`: modal target plus the myopic reference.
 - `trained_model.json`: Q-table used for the forecast.
 - `training_history.csv` and `prediction_metadata.json`: reproducibility data.
+
+`resolve_q_values` exposes the existing exact/nearest-learned-state fallback
+without changing the Q-table. The corrected research diagnostic reuses it and
+`select_modal_model_b_action` to replay the exact published decision rule.

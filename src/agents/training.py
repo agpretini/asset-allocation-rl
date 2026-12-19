@@ -7,6 +7,7 @@ from typing import Literal
 
 import pandas as pd
 
+from agents.double_q_learning import DoubleQLearningAgent
 from agents.q_learning import (
     CONSTANT_LEARNING_RATE,
     LearningRateSchedule,
@@ -34,6 +35,11 @@ class QLearningTrainingConfig:
     epsilon_decay: float = 0.999954
     state_precision: int = 2
     seed: int = 42
+    algorithm: Literal["q_learning", "double_q_learning"] = "q_learning"
+
+    def __post_init__(self) -> None:
+        if self.algorithm not in {"q_learning", "double_q_learning"}:
+            raise ValueError(f"unsupported algorithm: {self.algorithm}")
 
 
 @dataclass(frozen=True)
@@ -63,7 +69,12 @@ def train_q_learning_agent(
     except StopIteration as error:
         raise ValueError("training environment stream cannot be empty") from error
 
-    agent = QLearningAgent(
+    agent_class = (
+        DoubleQLearningAgent
+        if training_config.algorithm == "double_q_learning"
+        else QLearningAgent
+    )
+    agent = agent_class(
         n_actions=len(first_env.action_space),
         learning_rate=training_config.learning_rate,
         learning_rate_schedule=training_config.learning_rate_schedule,

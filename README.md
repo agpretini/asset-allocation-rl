@@ -52,7 +52,7 @@ uv run uvicorn api.main:app --app-dir src --host 127.0.0.1 --port 8000 --workers
 ```
 
 Open <http://127.0.0.1:8000/docs>. `POST /retrain` refreshes completed-month
-data and trains the selected model; an optional JSON body chooses another
+data and trains Double Q with 8,000 episodes by default. A JSON body chooses another
 configuration: `{"config":"selected_synthetic_model"}`. `POST /predict`
 accepts `{"month":"2026-10"}`, uses the saved model without retraining, and
 saves and logs the allocation. The requested month must immediately follow
@@ -172,3 +172,19 @@ Validation remains a frozen-policy backtest on real validation observations;
 test retrains from scratch on train plus validation and is evaluated only on
 real test observations. The full-data forecast follows the same rule: it fits
 the simulator only on data available at the signal date.
+
+## Model B performance research
+
+The corrected optimizer separates multi-seed validation selection from final
+historical evaluation and compares execution/modal policies, gross/net returns
+and all existing baselines. Start with a short pilot:
+
+```bash
+.venv/bin/python experiments/mode_comparison/run.py search --pilot
+# Then use the output directory printed above:
+.venv/bin/python experiments/mode_comparison/run.py evaluate RUTA
+```
+
+This never replaces the production model or web data. See
+[research protocol](experiments/mode_comparison/README.md) for the long grid,
+resuming, diagnostics and the limits of previously inspected test periods.

@@ -151,3 +151,24 @@ def test_export_cli_writes_a_package(saved_snapshot: Path, tmp_path: Path) -> No
     (package,) = output_root.iterdir()
     assert (package / "manifest.json").exists()
     assert "Publication exported to" in result.stderr
+
+
+def test_export_can_read_a_staged_double_q_snapshot_without_activation(
+    saved_snapshot: Path,
+) -> None:
+    current = saved_snapshot / "model/current.json"
+    pointer = current.read_bytes()
+    old = saved_snapshot / "model" / json.loads(pointer)
+    staged = old.with_name("run_staged_double_q")
+    staged.mkdir()
+    for name in ("trained_model.json", "monthly_dataset.parquet"):
+        (staged / name).write_bytes((old / name).read_bytes())
+    metadata = json.loads((old / "metadata.json").read_text())
+    metadata["training_config"]["algorithm"] = "double_q_learning"
+    (staged / "metadata.json").write_text(json.dumps(metadata))
+    package = export.export_publication(saved_snapshot, snapshot_id=staged.name)
+    manifest = json.loads((package / "manifest.json").read_text())
+    report = json.loads((package / "holdout.json").read_text())
+    assert manifest["model_id"] == staged.name
+    assert report["execution"] == "modal_half_step_with_drift"
+    assert current.read_bytes() == pointer

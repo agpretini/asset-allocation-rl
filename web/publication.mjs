@@ -19,6 +19,13 @@ const numbers = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maxim
 const percentages = new Intl.NumberFormat('es-AR', { style: 'percent', maximumFractionDigits: 1 });
 export const number = value => numbers.format(value);
 export const percent = value => percentages.format(value);
+export function halfStepAllocation(currentPercentages, target) {
+  if (ASSETS.some(({ id }) => String(currentPercentages[id] ?? '').trim() === '')) return null;
+  const current = ASSETS.map(({ id }) => Number(currentPercentages[id]));
+  if (current.some(value => !Number.isFinite(value) || value < 0 || value > 100)
+      || Math.abs(current.reduce((sum, value) => sum + value, 0) - 100) > 1e-8) return null;
+  return Object.fromEntries(ASSETS.map(({ id }, i) => [id, (current[i] / 100 + target[id]) / 2]));
+}
 export const formatDate = value => new Intl.DateTimeFormat('es-AR', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
@@ -47,6 +54,7 @@ export function validatePublication(manifest, prediction, report, curves) {
       || ASSETS.some(({ id }) => !finite(allocation[id]) || allocation[id] < 0 || allocation[id] > 1)
       || !close(Object.values(allocation).reduce((sum, value) => sum + value, 0), 1)) fail();
   if (report?.risk_free_rate !== 0 || !Array.isArray(report?.results) || report.results.length !== STRATEGIES.length
+      || ('execution' in report && report.execution !== 'modal_half_step_with_drift')
       || new Set(report.results.map(row => row.strategy)).size !== STRATEGIES.length
       || !Array.isArray(curves?.dates) || curves.dates.length !== report.holdout_months + 1
       || curves.dates.length < 2 || curves.dates.some((date, i) => !validDate(date) || (i && date <= curves.dates[i - 1]))

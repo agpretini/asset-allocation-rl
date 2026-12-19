@@ -28,14 +28,16 @@ browser modules and JSON loading require HTTP.
   capital calculator. Argentina and US flags are local vector assets; CEDEARs
   use a globe and gold uses a bullion bar. Calculated amounts stay in the
   user's input currency; there is no currency conversion. Rounding to cents
-  preserves the total by adjusting the largest allocation.
+  preserves the total by adjusting the largest allocation. For Double Q, enter
+  current percentages totaling 100% to apply the half step in the cards and
+  calculator. Without those percentages the cards show the full model target.
 - **Evolución:** all six strategy curves, normalized to an initial value of
   100, over the exact exported evaluation dates. Legend buttons toggle series;
   pointer or keyboard arrows inspect a date. The initial pre-period anchor is
   displayed with the series but is not an additional return month.
 - The comparison table uses exported cumulative returns and annualized Sharpe,
   not CRRA rewards. Methodology describes the pre-period training boundary,
-  the different cost conventions and zero risk-free rate. The UI calls this
+  drift, the common turnover fees for Double Q releases and zero risk-free rate. The UI calls this
   the historical period, without showing the word "holdout".
 - Dates are formatted explicitly to avoid timezone shifts. The page identifies
   signals from past months and provides loading, unavailable-data and retry

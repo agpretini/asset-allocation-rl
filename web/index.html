@@ -45,6 +45,17 @@
           </div>
         </div>
         <p id="stale-notice" class="notice" hidden></p>
+        <fieldset id="current-weights" class="current-weights" hidden>
+          <legend>Tus pesos actuales (%)</legend>
+          <p id="weights-help" class="secondary-text">Ingresá pesos que sumen 100% para calcular el medio paso hacia el objetivo mensual.</p>
+          <div class="weight-inputs">
+            <label>Acciones argentinas <input type="number" min="0" max="100" step="any" inputmode="decimal" data-weight="arg" aria-describedby="weights-help"></label>
+            <label>CEDEARs <input type="number" min="0" max="100" step="any" inputmode="decimal" data-weight="ced" aria-describedby="weights-help"></label>
+            <label>S&amp;P 500 <input type="number" min="0" max="100" step="any" inputmode="decimal" data-weight="sp500" aria-describedby="weights-help"></label>
+            <label>Oro <input type="number" min="0" max="100" step="any" inputmode="decimal" data-weight="gold" aria-describedby="weights-help"></label>
+          </div>
+        </fieldset>
+        <p id="allocation-label" class="muted" aria-live="polite" hidden></p>
         <div id="asset-cards" class="asset-grid" aria-live="polite"></div>
         <div id="allocation-bar" class="allocation-bar" role="img"></div>
 
@@ -57,7 +68,7 @@
               <tbody id="comparison-rows"></tbody>
             </table>
           </div>
-          <details class="methodology"><summary>Cómo leer estos resultados</summary><p>El análisis compara las estrategias durante las mismas fechas, con un modelo entrenado exclusivamente con datos anteriores al período evaluado. La asignación mensual puede usar un historial más reciente.</p><p>Modelo y estrategias por reglas descuentan costos del 1,4% sobre el capital reasignado. Las referencias pasivas se muestran sin costos, según la metodología del proyecto. El Sharpe se anualiza con tasa libre de riesgo cero.</p></details>
+          <details class="methodology"><summary>Cómo leer estos resultados</summary><p>El análisis compara las estrategias durante las mismas fechas, con un modelo entrenado exclusivamente con datos anteriores al período evaluado. La asignación mensual puede usar un historial más reciente.</p><p id="methodology-cost"></p></details>
         </section>
       </section>
 

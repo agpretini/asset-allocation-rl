@@ -110,6 +110,11 @@ def _validate(manifest: dict, prediction: dict, report: dict, curves: dict) -> N
         "invalid allocation weights",
     )
     rows = report["results"]
+    if "execution" in report:
+        _require(
+            report["execution"] == "modal_half_step_with_drift",
+            "unknown execution rule",
+        )
     _require(
         len(rows) == len(STRATEGIES)
         and {row["strategy"] for row in rows} == STRATEGIES,

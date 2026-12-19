@@ -7,7 +7,7 @@ evaluation. It contains no output directories; analytical runners in
 only the permitted pre-evaluation history, while validation and test paths are
 always historical.
 
-The default product evaluation uses `CostAwareFrozenPolicy`: it reads Model B's
+Legacy Q-learning evaluation uses `CostAwareFrozenPolicy`: it reads Model B's
 market-only Q-values and selects `Q(m, a) - 0.014 × turnover(current, a)` while
 keeping the Q-table immutable. Portfolio accounting still deducts the same
 rebalance cost in the environment.
@@ -24,3 +24,12 @@ Sharpe, existing performance metrics, and model-minus-baseline differences.
 and one portfolio-value array per strategy, including the initial 1.0 anchor
 at the training cutoff. The publication exporter uses this to obtain metrics
 and curves from the same backtest; the API's default response is unchanged.
+
+`holdout.run_baselines` exposes the same five reference paths to the corrected
+research search, preserving their cost conventions and exact evaluation dates.
+Research compares execution and published-modal rules separately; it does not
+change the API/publication report or production policy.
+
+`modal.py` and `drift.py` implement Double Q historical execution and the
+five references with common turnover fees. The same replay is used by the
+research diagnostics and the operational holdout report.

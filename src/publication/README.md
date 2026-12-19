@@ -19,7 +19,7 @@ The command reads the current snapshot once, uses its model for the monthly
 signal and its saved parameters for a separate pre-holdout training. There are
 no downloads, production retraining, API requests, or changes to source model
 files. Holdout evaluation still trains locally and can take considerable time
-with the selected 54,000-episode configuration. At least 84 months are required.
+with the default 8,000-episode Double Q configuration. At least 84 months are required.
 
 ## JSON contract, version 1
 
@@ -53,10 +53,12 @@ extra return month. Its final value equals the corresponding report's
 
 The signal month follows the snapshot's dataset cutoff. The holdout is the
 latest complete standard walk-forward split and may end before that cutoff.
-It is a frozen cost-aware execution backtest; prediction publishes the modal
-strategic target. Sharpe is annualized with risk-free rate zero. Passive
-baselines retain their no-cost convention; model/rule-based strategies deduct
-the existing turnover costs. See `src/api/README.md` for evaluation details.
+Double Q reports carry `execution: modal_half_step_with_drift`. The model
+follows halfway from the drifted weights to its modal target, and all strategies
+pay 1.4% of turnover, including initial trades. Legacy reports use their
+original cost conventions, including no fees for passive references. Prediction
+publishes the modal strategic target. Sharpe is annualized with risk-free rate
+zero. See `src/api/README.md` for evaluation details.
 
 ## Consistency and failures
 
@@ -125,3 +127,5 @@ build. It writes `.vercel/output/{config.json,static/}` without networking,
 training, activation or a Vercel account. Rebuild after local activation to
 change the packaged selection. See [Vercel preparation](../../docs/VERCEL.md)
 for caching, local preview and future manual deployment.
+
+To export a saved model ahead of activation, pass `--snapshot <run_id>`.

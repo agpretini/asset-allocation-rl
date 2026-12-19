@@ -9,7 +9,7 @@ from agents.training import QLearningTrainingConfig
 from config.paths import PROJECT_ROOT
 from features.transforms import FEATURE_MODES, FeatureMode
 
-DEFAULT_MODEL_CONFIG = "selected_synthetic_model"
+DEFAULT_MODEL_CONFIG = "double_q_model_b"
 CONFIG_DIR = PROJECT_ROOT / "src/config"
 
 

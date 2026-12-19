@@ -1,4 +1,4 @@
-import { ASSETS, STRATEGIES, loadPublication, capitalAmounts, formatDate, formatMonth, number, percent } from './publication.mjs';
+import { ASSETS, STRATEGIES, loadPublication, capitalAmounts, halfStepAllocation, formatDate, formatMonth, number, percent } from './publication.mjs';
 import { mountChart } from './chart.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@ function activateTab(tab, updateLocation = true) {
   });
   if (updateLocation) history.replaceState(null, '', tab === tabs[1] ? '#evolucion' : '#asignacion');
   if (tab === tabs[1] && publication) {
-    if (!chart) chart = mountChart($('chart'), $('chart-legend'), $('chart-readout'), publication.curves);
+    if (!chart) chart = mountChart($('chart'), $('chart-legend'), $('chart-readout'), publication.curves, displayedStrategies());
     chart.draw();
   }
 }
@@ -29,13 +29,34 @@ tabs.forEach((tab, index) => {
 });
 window.addEventListener('hashchange', () => activateTab(location.hash === '#evolucion' ? tabs[1] : tabs[0], false));
 
-function renderAmounts() {
+const weightInputs = [...document.querySelectorAll('[data-weight]')];
+const usesHalfStep = () => publication.report.execution === 'modal_half_step_with_drift';
+const displayedStrategies = () => STRATEGIES.map(strategy => (
+  strategy.id === 'model_b' && usesHalfStep() ? { ...strategy, name:'Modelo Double Q' } : strategy
+));
+
+function renderAllocation() {
   if (!publication) return;
-  const amounts = capitalAmounts($('capital').value, publication.prediction.allocation);
+  const target = publication.prediction.allocation;
+  const current = Object.fromEntries(weightInputs.map(input => [input.dataset.weight, input.value]));
+  const half = usesHalfStep() ? halfStepAllocation(current, target) : null;
+  const allocation = half ?? target;
+  $('allocation-label').hidden = !usesHalfStep();
+  $('allocation-label').textContent = half ? 'Asignación después del medio paso' : 'Objetivo mensual del modelo';
+  const amounts = capitalAmounts($('capital').value, allocation);
   $('capital-error').hidden = Boolean(amounts); $('capital').setAttribute('aria-invalid', String(!amounts));
-  ASSETS.forEach(({ id }) => { $(`amount-${id}`).textContent = amounts ? `$ ${number(amounts[id])}` : '—'; });
+  $('allocation-bar').replaceChildren();
+  ASSETS.forEach(({ id, color }) => {
+    $(`weight-${id}`).textContent = percent(allocation[id]);
+    $(`amount-${id}`).textContent = amounts ? `$ ${number(amounts[id])}` : '—';
+    if (allocation[id] > 0) {
+      const segment = document.createElement('span'); segment.style.setProperty('--asset-color', color); segment.style.flex = allocation[id]; $('allocation-bar').append(segment);
+    }
+  });
+  $('allocation-bar').setAttribute('aria-label', ASSETS.map(({ id, name }) => `${name}: ${percent(allocation[id])}`).join(', '));
 }
-$('capital').addEventListener('input', renderAmounts);
+$('capital').addEventListener('input', renderAllocation);
+weightInputs.forEach(input => input.addEventListener('input', renderAllocation));
 
 function render() {
   const { manifest, prediction, report } = publication;
@@ -46,21 +67,20 @@ function render() {
   const currentMonth = new Intl.DateTimeFormat('sv-SE', { year:'numeric', month:'2-digit', timeZone:'America/Argentina/Buenos_Aires' }).format(today);
   $('stale-notice').hidden = prediction.month >= currentMonth;
   $('stale-notice').textContent = `La última señal publicada corresponde a ${formatMonth(prediction.month)}. Todavía no hay una actualización para este mes.`;
-  $('asset-cards').replaceChildren(); $('allocation-bar').replaceChildren();
+  $('current-weights').hidden = !usesHalfStep();
+  $('methodology-cost').textContent = usesHalfStep()
+    ? 'El modelo Double Q ejecuta un medio paso desde los pesos después de los retornos. Todas las estrategias pagan el 1,4% del capital reasignado, incluida la operación inicial desde pesos iguales. El Sharpe usa tasa libre de riesgo cero.'
+    : 'Modelo y estrategias por reglas descuentan costos del 1,4% sobre el capital reasignado. Las referencias pasivas se muestran sin costos. El Sharpe usa tasa libre de riesgo cero.';
+  $('asset-cards').replaceChildren();
   ASSETS.forEach(({ id, name, description, color }) => {
     const card = document.createElement('article'); card.className = 'asset-card'; card.style.setProperty('--asset-color', color);
-    card.innerHTML = `<span class="asset-icon"><img src="assets/${id}.svg" alt="" width="32" height="28"></span><h2>${name}</h2><p class="asset-description">${description}</p><p class="allocation-value"></p><p id="amount-${id}" class="allocation-amount"></p>`;
-    card.querySelector('.allocation-value').textContent = percent(prediction.allocation[id]);
+    card.innerHTML = `<span class="asset-icon"><img src="assets/${id}.svg" alt="" width="32" height="28"></span><h2>${name}</h2><p class="asset-description">${description}</p><p id="weight-${id}" class="allocation-value"></p><p id="amount-${id}" class="allocation-amount"></p>`;
     $('asset-cards').append(card);
-    if (prediction.allocation[id] > 0) {
-      const segment = document.createElement('span'); segment.style.setProperty('--asset-color', color); segment.style.flex = prediction.allocation[id]; $('allocation-bar').append(segment);
-    }
   });
-  $('allocation-bar').setAttribute('aria-label', ASSETS.map(({ id, name }) => `${name}: ${percent(prediction.allocation[id])}`).join(', '));
   const period = `${formatMonth(report.holdout_start)} — ${formatMonth(report.holdout_end)}`;
   document.querySelectorAll('[data-period]').forEach(node => { node.textContent = period; });
   $('comparison-rows').replaceChildren();
-  STRATEGIES.forEach(({ id, name, color }) => {
+  displayedStrategies().forEach(({ id, name, color }) => {
     const metrics = report.results.find(row => row.strategy === id);
     const row = document.createElement('tr'); if (id === 'model_b') row.className = 'model-row';
     const label = document.createElement('td'); const nameSpan = document.createElement('span'); nameSpan.className = 'strategy-label';
@@ -71,7 +91,7 @@ function render() {
     }
     $('comparison-rows').append(row);
   });
-  renderAmounts();
+  renderAllocation();
 }
 
 async function load() {

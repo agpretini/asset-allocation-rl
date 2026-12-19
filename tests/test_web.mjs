@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ASSETS, STRATEGIES, capitalAmounts, formatDate, formatMonth, loadPublication, validatePublication } from '../web/publication.mjs';
+import { ASSETS, STRATEGIES, capitalAmounts, formatDate, formatMonth, halfStepAllocation, loadPublication, validatePublication } from '../web/publication.mjs';
 
 function fixture() {
   const dates = Array.from({ length:25 }, (_, i) => new Date(Date.UTC(2024, i, 0)).toISOString().slice(0, 10));
@@ -56,6 +56,15 @@ test('capital calculations preserve cents, including zeros and rounding', () => 
 test('dates and months are displayed in Spanish without shifting month-end', () => {
   assert.match(formatDate('2025-12-31'), /31.*dic.*2025/);
   assert.equal(formatMonth('2026-01'), 'enero de 2026');
+});
+
+test('half step uses entered pre-trade weights only when they sum to 100', () => {
+  const target = { arg:0, ced:0, sp500:0, gold:1 };
+  const weights = halfStepAllocation({ arg:'40', ced:'20', sp500:'20', gold:'20' }, target);
+  assert.deepEqual(weights, { arg:0.2, ced:0.1, sp500:0.1, gold:0.6 });
+  for (const arg of ['', '-1', '50']) {
+    assert.equal(halfStepAllocation({ arg, ced:'20', sp500:'20', gold:'20' }, target), null);
+  }
 });
 
 test('loading reads current once then four fixed versioned GET files', async () => {

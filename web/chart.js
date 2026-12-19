@@ -1,8 +1,8 @@
 /** Responsive, dependency-free SVG chart over already computed portfolio values. */
 import { STRATEGIES, formatDate, number } from './publication.mjs';
 
-export function mountChart(container, legend, readout, curves) {
-  const visible = new Set(STRATEGIES.map(({ id }) => id));
+export function mountChart(container, legend, readout, curves, strategies = STRATEGIES) {
+  const visible = new Set(strategies.map(({ id }) => id));
   let selected = curves.dates.length - 1;
   let svg, x, y, padding, width;
   const height = 310;
@@ -18,7 +18,7 @@ export function mountChart(container, legend, readout, curves) {
     const date = document.createElement('p');
     date.className = 'readout-date'; date.textContent = formatDate(curves.dates[selected]);
     const values = document.createElement('div'); values.className = 'readout-values';
-    for (const { id, name, color } of STRATEGIES.filter(item => visible.has(item.id))) {
+    for (const { id, name, color } of strategies.filter(item => visible.has(item.id))) {
       const row = document.createElement('div'); row.className = 'readout-item';
       const label = document.createElement('span'); label.className = 'strategy-label';
       const key = document.createElement('span'); key.className = 'line-key'; key.style.setProperty('--series-color', color);
@@ -29,7 +29,7 @@ export function mountChart(container, legend, readout, curves) {
     readout.append(date, values);
     svg.querySelectorAll('[data-cursor]').forEach(node => node.remove());
     svg.append(element('line', { x1:x(selected), x2:x(selected), y1:padding.top, y2:height - padding.bottom, class:'crosshair', 'data-cursor':'' }));
-    for (const { id, color } of STRATEGIES.filter(item => visible.has(item.id))) {
+    for (const { id, color } of strategies.filter(item => visible.has(item.id))) {
       svg.append(element('circle', { cx:x(selected), cy:y(curves.series[id][selected] * 100), r:3.5, fill:color, 'data-cursor':'' }));
     }
   }
@@ -39,7 +39,7 @@ export function mountChart(container, legend, readout, curves) {
     const focused = container.contains(document.activeElement);
     width = container.clientWidth;
     padding = { top:18, right:16, bottom:35, left:48 };
-    const values = STRATEGIES.filter(item => visible.has(item.id)).flatMap(({ id }) => curves.series[id].map(value => value * 100));
+    const values = strategies.filter(item => visible.has(item.id)).flatMap(({ id }) => curves.series[id].map(value => value * 100));
     const low = Math.floor(Math.min(...values, 100) / 10) * 10;
     const high = Math.max(low + 10, Math.ceil(Math.max(...values, 100) / 10) * 10);
     x = index => padding.left + index / (curves.dates.length - 1) * (width - padding.left - padding.right);
@@ -57,7 +57,7 @@ export function mountChart(container, legend, readout, curves) {
       const label = element('text', { x:x(index), y:height - 10, 'text-anchor':i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle', class:'axis-label' });
       label.textContent = new Intl.DateTimeFormat('es-AR', { month:'short', year:'2-digit', timeZone:'UTC' }).format(new Date(`${curves.dates[index]}T12:00:00Z`)); svg.append(label);
     }
-    for (const { id, color } of STRATEGIES.filter(item => visible.has(item.id)).reverse()) {
+    for (const { id, color } of strategies.filter(item => visible.has(item.id)).reverse()) {
       const path = curves.series[id].map((value, index) => `${index ? 'L' : 'M'}${x(index)} ${y(value * 100)}`).join(' ');
       svg.append(element('path', { d:path, fill:'none', stroke:color, 'stroke-width':id === 'model_b' ? 3.5 : 1.8, 'stroke-dasharray':id === 'inverse_volatility' ? '5 4' : 'none' }));
     }
@@ -78,7 +78,7 @@ export function mountChart(container, legend, readout, curves) {
     if (focused) svg.focus({ preventScroll:true });
   }
 
-  for (const { id, name, color } of STRATEGIES) {
+  for (const { id, name, color } of strategies) {
     const button = document.createElement('button'); button.type = 'button'; button.setAttribute('aria-pressed', 'true');
     const key = document.createElement('span'); key.className = 'line-key'; key.style.setProperty('--series-color', color);
     button.append(key, name);
