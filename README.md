@@ -102,7 +102,7 @@ keyboard interaction, and displays explicit loading/unavailable states instead
 of fabricated data. See [frontend usage](web/README.md) for package selection,
 checks and local operation. The public dashboard is available at
 [asset-allocation-rl.vercel.app](https://asset-allocation-rl.vercel.app). Updates
-are manual; see [Vercel deployment](docs/VERCEL.md).
+are manual; see [Vercel deployment and local credentials](docs/VERCEL.md).
 
 ## Export publication data
 

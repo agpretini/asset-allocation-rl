@@ -8,5 +8,10 @@ Never edit them manually. Rebuilding replaces only `output/`.
 
 `project.json` links this checkout to `agpretini/asset-allocation-rl` and is
 also ignored. CLI-generated files in this directory remain local.
+`credentials/auth.json` stores the locally authenticated CLI session, with
+owner-only file/directory permissions. The entire `credentials/` directory is
+ignored by Git; its local README documents checking and renewing the session.
+Use `vercel --global-config .vercel/credentials whoami` to select it.
+
 No account, project or deployment is created by the Python builder.
 See [deployment preparation](../docs/VERCEL.md).

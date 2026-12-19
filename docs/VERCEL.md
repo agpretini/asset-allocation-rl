@@ -22,6 +22,31 @@ errores de JavaScript ni solicitudes fallidas. El dashboard quedó visible en
 puntual desde esta máquina; no son garantías de latencia. El HTML por curl
 IPv4 tuvo TTFB de 0,72 s.
 
+## Credenciales locales (ignoradas por Git)
+
+La sesión autenticada de la CLI está guardada en
+`.vercel/credentials/auth.json`. El archivo contiene secretos de acceso;
+no es la contraseña de la cuenta. Tiene permisos `600` y su directorio `700`.
+Todo `.vercel/credentials/` está ignorado por Git y excluido del paquete web.
+Este archivo solo existe en esta máquina; no se recupera al clonar el repo.
+
+Para usar explícitamente esta sesión desde la raíz del repo:
+
+```bash
+vercel --global-config .vercel/credentials whoami
+vercel --global-config .vercel/credentials deploy --prebuilt --prod --scope agpretini --project asset-allocation-rl
+```
+
+Si la sesión vence o se revoca, renovarla con:
+
+```bash
+vercel --global-config .vercel/credentials login
+```
+
+No pegar su contenido en documentación, commits ni mensajes. Las credenciales
+locales y los metadatos del proyecto quedan fuera de los archivos públicos
+que selecciona `build_vercel.py`.
+
 ## Preparar una actualización (solo local)
 
 Desde la raíz del repo, con una release ya preparada y activada:
